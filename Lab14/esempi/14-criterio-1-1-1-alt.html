@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 14 · Criterio 1.1.1: un grafico senza alternativa</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Quattro criteri, uno per principio” · Percepibile</p>
+  <h1>Criterio 1.1.1: un grafico senza alternativa</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Un grafico inserito come immagine senza <code>alt</code> non dice nulla a chi non vede: lo screen reader legge il nome del file (“grafico-vendite punto svg”) o lo salta. Il criterio 1.1.1 chiede un’alternativa testuale che dia la <b>stessa informazione</b>, non una descrizione dell’aspetto: “Vendite 2025: +12% sul 2024”, non “grafico a barre arancione”. Per dati più complessi si aggiunge una tabella o un testo vicino al grafico.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Con lo screen reader acceso, scorrete la pagina con le frecce (VoiceOver: <kbd>Ctrl</kbd>+<kbd>Option</kbd>+<kbd>→</kbd>; NVDA: <kbd>↓</kbd>) e ascoltate cosa viene letto per i tre grafici.</li>
+    <li>Senza screen reader: nei DevTools, pannello <b>Accessibility</b>, guardate il nome calcolato delle tre immagini.</li>
+    <li>Disattivate le immagini (oppure rinominate il file <code>grafico-vendite.svg</code>): al posto dell’immagine il browser mostra il testo dell’<code>alt</code>, se c’è.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema:</span> nessun alt</h2>
+    <div class="demo" id="demo-ko">
+      <img src="grafico-vendite.svg" width="320" height="200">
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre></details>
+    <h3>Anche questo non va: alt che descrive l’aspetto</h3>
+    <div class="demo" id="demo-ko2">
+      <img src="grafico-vendite.svg" width="320" height="200" alt="Grafico a barre arancione e grigio">
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko2"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto:</span> alt con l’informazione</h2>
+    <div class="demo" id="demo-ok">
+      <img src="grafico-vendite.svg" width="320" height="200"
+           alt="Vendite 2025: 1,12 milioni di euro, +12% sul 2024 (1,00 milioni)">
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre></details>
+  </section>
+</div>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>.demo img { max-width: 100%; height: auto; }</style>
+</body>
+</html>

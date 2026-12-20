@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>XSS nel DOM: innerHTML e textContent</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  .box { border: 1px solid #ccc; border-radius: 8px; padding: .8rem; margin: .5rem 0 1.2rem; min-height: 1.5rem; }
+  code { background: #f3f3f3; padding: .1rem .3rem; }
+</style>
+</head>
+<body>
+<h1>XSS basato sul DOM</h1>
+<p>Il testo arriva dal frammento dell'URL (la parte dopo <code>#</code>), che non viene nemmeno inviata al server.
+Prova ad aprire questa pagina con:<br>
+<code>xss-dom.html#&lt;img src=x onerror="alert('XSS!')"&gt;</code></p>
+
+<h2>Vulnerabile: <code>innerHTML</code></h2>
+<div id="vulnerabile" class="box"></div>
+
+<h2>Sicuro: <code>textContent</code></h2>
+<div id="sicuro" class="box"></div>
+
+<script>
+  // >>> input
+  const input = decodeURIComponent(location.hash.slice(1)) || 'Ciao <b>mondo</b>';
+  // <<< input
+
+  // >>> innerhtml
+  // VULNERABILE: la stringa viene interpretata come HTML (e gli attributi on* eseguono JS)
+  document.getElementById('vulnerabile').innerHTML = 'Hai scritto: ' + input;
+  // <<< innerhtml
+
+  // >>> textcontent
+  // SICURO: la stringa viene trattata come testo, i tag restano visibili come caratteri
+  document.getElementById('sicuro').textContent = 'Hai scritto: ' + input;
+  // <<< textcontent
+
+  window.addEventListener('hashchange', () => location.reload());
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 9 · Finestre modali con dialog</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Chi governa il focus? Voi.” · modali</p>
+  <h1>Finestre modali con &lt;dialog&gt;</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Una finestra modale fatta con un <code>&lt;div&gt;</code> sopra la pagina copre il contenuto solo visivamente. Il focus resta dov’era: con <kbd>Tab</kbd> si continua a girare nella pagina sotto, lo screen reader non sa che si è aperta una finestra, <kbd>Esc</kbd> non chiude e, alla chiusura, il focus si perde. <code>&lt;dialog&gt;</code> con <code>showModal()</code> risolve tutto: porta il focus dentro, rende inerte il resto della pagina, chiude con <kbd>Esc</kbd> e alla chiusura riporta il focus sul pulsante che l’ha aperta.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Raggiungete con <kbd>Tab</kbd> “Apri (div)” e premete <kbd>Invio</kbd>. La finestra compare, ma il focus è ancora sul pulsante, dietro la finestra. Premete <kbd>Tab</kbd> più volte: dopo il campo e il pulsante “Chiudi” il focus esce dalla finestra e va sui pulsanti e sui link della pagina coperta, che non si vedono (il registro in basso lo mostra).</li>
+    <li>Premete <kbd>Esc</kbd>: non succede nulla. Chiudete con il pulsante “Chiudi” e premete <kbd>Tab</kbd>: il focus riparte dall’inizio della pagina.</li>
+    <li>Ora aprite “Apri (dialog)”: il focus entra nella finestra, <kbd>Tab</kbd> resta dentro (oltre agli elementi del browser), <kbd>Esc</kbd> chiude e il focus torna sul pulsante di partenza.</li>
+    <li>Con lo screen reader: la seconda finestra viene annunciata come “finestra di dialogo” con il suo titolo.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema:</span> div</h2>
+    <div class="demo" id="demo-ko">
+      <button type="button" class="comando" onclick="finta.hidden = false">Apri (div)</button>
+      <div id="finta" class="modale-finta" hidden>
+        <div class="riquadro-modale">
+          <h3>Iscriviti alla newsletter</h3>
+          <p><label for="m1">Email</label> <input id="m1" type="email"></p>
+          <button type="button" class="comando" onclick="finta.hidden = true">Chiudi</button>
+        </div>
+      </div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto:</span> dialog</h2>
+    <div class="demo" id="demo-ok">
+      <button type="button" class="comando" onclick="vera.showModal()">Apri (dialog)</button>
+      <dialog id="vera" aria-labelledby="titolo-dialog">
+        <h3 id="titolo-dialog">Iscriviti alla newsletter</h3>
+        <p><label for="m2">Email</label> <input id="m2" type="email"></p>
+        <button type="button" class="comando" onclick="vera.close()">Chiudi</button>
+      </dialog>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre></details>
+  </section>
+</div>
+
+<h2>Contenuto della pagina dietro la finestra</h2>
+<p><a href="#">Un link della pagina</a> · <a href="#">Un altro link</a> · <a href="#">Un terzo link</a></p>
+<p class="registro" id="registro" aria-hidden="true">—</p>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.modale-finta { position: fixed; inset: 0; background: rgba(20,33,61,.6); display: grid; place-items: center; z-index: 5; }
+.modale-finta[hidden] { display: none; }
+.riquadro-modale, dialog { background: #fff; padding: 1rem 1.5rem; border: 0; border-radius: 8px; max-width: 26rem; }
+dialog::backdrop { background: rgba(20,33,61,.6); }
+.demo input:focus-visible, dialog button:focus-visible { outline: 3px solid #A63F0A; outline-offset: 2px; }
+#registro { position: fixed; bottom: 0; left: 0; right: 0; margin: 0; z-index: 10; }
+</style>
+<script>
+document.addEventListener("focusin", e => {
+  const el = e.target;
+  const dentro = el.closest(".modale-finta, dialog") ? "dentro la finestra" : "FUORI dalla finestra";
+  registra("registro", "focus su “" + (el.textContent || el.id || el.tagName).trim().slice(0, 30) + "” (" + dentro + ")");
+});
+document.querySelectorAll('a[href="#"]').forEach(a => a.addEventListener("click", e => e.preventDefault()));
+</script>
+</body>
+</html>

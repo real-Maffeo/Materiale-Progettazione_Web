@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trova il bug</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE work: un foglio d'esercizio da laboratorio, preciso e calmo
+   IDEA una tavola scientifica: il "campione" (un negozio finto) sotto esame, con callout numerati
+   PICTURE il negozio stesso, grande, incorniciato come un reperto, con i marcatori delle barriere
+   COLOUR bianco, inchiostro #10131a, carminio #c1121f per le barriere, prussia #0b4f8a per azioni
+   TYPE Literata per i titoli, Atkinson Hyperlegible per il testo
+   LAYOUT titolo e istruzioni in alto, campione a tutta larghezza, poi demo live region e soluzioni; su telefono tutto in colonna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--soft:light-dark(#4a5160,#a9b0bf);--line:light-dark(#d9dce3,#2a303b);--panel:light-dark(#f4f5f8,#171b22);--red:light-dark(#c1121f,#ff6b6b);--blue:light-dark(#0b4f8a,#7cb8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 'Atkinson Hyperlegible',Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px)}
+p{margin:0}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.skip{position:absolute;left:16px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:10}
+.skip:focus{top:12px}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn:focus-visible,.skip:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lead{font-size:19px;color:var(--soft);max-width:62ch;margin-top:14px}
+.steps{margin:0;padding-left:22px;color:var(--soft)}
+.steps li{margin-bottom:6px}
+.steps b{color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.plate{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:clamp(12px,2vw,24px)}
+.platecap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px;color:var(--soft);font-size:15px}
+.stage{position:relative}
+.marks{position:absolute;inset:0;pointer-events:none}
+.mark{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:700 15px/30px 'Atkinson Hyperlegible',sans-serif;text-align:center;box-shadow:0 0 0 3px #fff}
+.ring{position:absolute;border:2px dashed var(--red);border-radius:6px}
+.note{font-size:15px;color:var(--soft);margin-top:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.region{min-height:52px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);margin-top:10px}
+.region.err{border-color:var(--red);color:var(--red);font-weight:700}
+pre{overflow-x:auto;background:#10131a;color:#e8eaf0;padding:16px;border-radius:12px;font:14px/1.6 'Courier New',monospace;margin:12px 0 0}
+details{border-top:1px solid var(--line);padding-top:18px}
+summary{cursor:pointer;font-family:Literata,Georgia,serif;font-size:24px;font-weight:600;min-height:44px}
+.scroll{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:700;white-space:nowrap}
+td code{background:var(--panel);padding:1px 5px;border-radius:5px;font-size:14px;overflow-wrap:anywhere}
+.n{font-weight:700;color:var(--red);white-space:nowrap}
+.copied{color:var(--soft);font-size:15px;align-self:center}
+.hide{display:none}
+
+/* ===== Il "campione": negozio finto CON barriere volute ===== */
+.shop{background:#ffffff;color:#2b1d2a;border-radius:12px;overflow:hidden;font-family:Georgia,serif;color-scheme:light}
+.shop a{color:#5b2a4f;outline:none}
+.shop-top{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between;padding:16px 22px;background:#5b2a4f;color:#fff}
+.shop-top a{color:#fff}
+.shop-logo img{display:block;height:44px;width:auto}
+.shop-search{display:flex;gap:6px;flex:1;max-width:420px}
+.shop-search input{flex:1;font:16px Georgia,serif;padding:10px 12px;border:0;border-radius:6px}
+.shop-search button{font:16px Georgia,serif;padding:10px 14px;border:0;border-radius:6px;background:#f2c14e;color:#2b1d2a;cursor:pointer}
+.cart{font-size:17px;white-space:nowrap}
+.ship{padding:8px 22px;font-size:14px;color:#b9b9b9;border-bottom:1px solid #eee}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;padding:22px}
+.book{display:flex;flex-direction:column;gap:10px}
+.cover{aspect-ratio:4/3;border-radius:4px;position:relative;overflow:hidden}
+.cover span{position:absolute;left:12px;right:12px;bottom:14px;color:#fff;font:600 18px/1.15 Literata,Georgia,serif}
+.c1{background:linear-gradient(160deg,#2f6f73,#173b44)}
+.c2{background:linear-gradient(160deg,#3b3f8f,#151a3d)}
+.c3{background:linear-gradient(160deg,#b4562a,#5e2412)}
+.btitle{font-size:20px;font-weight:700}
+.meta{display:flex;align-items:center;gap:8px;font-size:16px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.dot.ok{background:#3aa655}.dot.ko{background:#d33a2c}
+.actions{display:flex;gap:8px;align-items:center}
+.add{background:#5b2a4f;color:#fff;padding:10px 14px;border-radius:6px;cursor:pointer;font-size:16px;user-select:none}
+.fav{width:42px;height:42px;border:1px solid #d9cbd5;background:#fff;border-radius:6px;display:grid;place-items:center;cursor:pointer}
+.fav svg{width:20px;height:20px}
+.fav.on path{fill:#c1121f;stroke:#c1121f}
+.news{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:18px 22px;background:#f6f1f4}
+.news label{display:block;font-size:15px;margin-bottom:4px}
+.news input{font:16px Georgia,serif;padding:9px 10px;border:1px solid #c9b8c4;border-radius:6px}
+.news button{font:16px Georgia,serif;padding:10px 14px;border:0;border-radius:6px;background:#5b2a4f;color:#fff;cursor:pointer}
+
+@media(max-width:760px){.head,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}}
+@media(prefers-reduced-motion:no-preference){.mark{animation:pop .35s ease-out both}@keyframes pop{from{transform:scale(.4);opacity:0}}}
+</style>
+</head>
+<body>
+<a class="skip" href="#esercizio">Salta all’esercizio</a>
+
+<header class="band wrapper">
+<div class="wrap head">
+<div>
+<h1>Trova il bug: dieci barriere in un negozio online</h1>
+<p class="lead">La “Libreria Lanterna” qui sotto è un negozio inventato. Sembra a posto, ma contiene dieci problemi di accessibilità messi apposta. Trovateli, annotate il criterio WCAG, scrivete la correzione.</p>
+</div>
+<ol class="steps">
+<li><b>Prima prova:</b> appena caricata la pagina premete Tab. Dove finisce il focus?</li>
+<li><b>Strumenti:</b> tastiera, zoom, DevTools (Accessibility e Lighthouse), controllo del contrasto.</li>
+<li><b>Per correggere:</b> copiate il codice del negozio in un file locale.</li>
+<li><b>Soluzioni:</b> in fondo alla pagina, solo alla fine.</li>
+</ol>
+</div>
+<div class="wrap tools">
+<button class="btn" id="toggleMarks" type="button" aria-pressed="false">Mostra i marcatori</button>
+<button class="btn ghost" id="copyShop" type="button">Copia il codice del negozio</button>
+<span class="copied" id="copyMsg" role="status"></span>
+</div>
+</header>
+
+<main id="esercizio">
+<section class="band wrapper" aria-labelledby="campione">
+<div class="wrap">
+<h2 id="campione" class="hide">Il campione da esaminare</h2>
+<div class="plate">
+<div class="platecap"><span>Campione · Libreria Lanterna (negozio inventato)</span><span>Il codice qui dentro è volutamente sbagliato</span></div>
+<div class="stage" id="stage">
+
+<div class="shop" id="shop">
+<div class="shop-top">
+<a href="#" class="shop-logo" data-bug="1"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 44'%3E%3Cpath d='M18 6h8l6 8v20a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V14z' fill='%23f2c14e'/%3E%3Ccircle cx='22' cy='24' r='5' fill='%235b2a4f'/%3E%3Ctext x='44' y='30' font-family='Georgia' font-size='22' fill='white'%3ELanterna%3C/text%3E%3C/svg%3E"></a>
+<form class="shop-search" onsubmit="return false">
+<input type="search" placeholder="Cerca un libro…" data-bug="3">
+<button type="submit">Cerca</button>
+</form>
+<span class="cart" id="cart" data-bug="10">Carrello (0)</span>
+</div>
+<p class="ship" data-bug="2">Spedizione gratuita per ordini sopra i 25 €</p>
+
+<div class="shelf">
+<div class="book">
+<div class="cover c1"><span>Il giardino delle mappe</span></div>
+<div class="btitle">Il giardino delle mappe</div>
+<div class="meta"><span class="dot ok" data-bug="7"></span> 18,00 € · M. Ferri</div>
+<div class="actions">
+<div class="add" onclick="aggiungi()" data-bug="4">Aggiungi al carrello</div>
+<button class="fav" type="button" onclick="this.classList.toggle('on')" data-bug="5"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8 3.6 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.6 0 6.2 3.5 4.7 7.3C19.5 16.4 12 21 12 21z" fill="none" stroke="#5b2a4f" stroke-width="2"/></svg></button>
+</div>
+<a href="#" data-bug="8">Leggi di più</a>
+</div>
+<div class="book">
+<div class="cover c2"><span>Notturno a Trieste</span></div>
+<div class="btitle">Notturno a Trieste</div>
+<div class="meta"><span class="dot ko"></span> 16,50 € · L. Bassi</div>
+<div class="actions">
+<div class="add" onclick="aggiungi()">Aggiungi al carrello</div>
+<button class="fav" type="button" onclick="this.classList.toggle('on')"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8 3.6 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.6 0 6.2 3.5 4.7 7.3C19.5 16.4 12 21 12 21z" fill="none" stroke="#5b2a4f" stroke-width="2"/></svg></button>
+</div>
+<a href="#">Leggi di più</a>
+</div>
+<div class="book">
+<div class="cover c3"><span>La matematica delle onde</span></div>
+<div class="btitle" data-bug="6">La matematica delle onde</div>
+<div class="meta"><span class="dot ok"></span> 22,00 € · G. Conti</div>
+<div class="actions">
+<div class="add" onclick="aggiungi()">Aggiungi al carrello</div>
+<button class="fav" type="button" onclick="this.classList.toggle('on')"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1 8 3.6 4.5 7.2 4.5c2 0 3.5 1.1 4.8 2.8 1.3-1.7 2.8-2.8 4.8-2.8 3.6 0 6.2 3.5 4.7 7.3C19.5 16.4 12 21 12 21z" fill="none" stroke="#5b2a4f" stroke-width="2"/></svg></button>
+</div>
+<a href="#">Leggi di più</a>
+</div>
+</div>
+
+<form class="news" onsubmit="return false">
+<div><label for="mail">La tua email per la newsletter</label><input id="mail" type="email" tabindex="1" data-bug="9"></div>
+<button type="submit">Iscriviti</button>
+</form>
+</div>
+
+<div class="marks" id="marks" aria-hidden="true"></div>
+</div>
+</div>
+<p class="note">Suggerimento: il marcatore 6 indica un problema che riguarda tutti i titoli dei libri, e il 7 tutti i pallini colorati.</p>
+</div>
+</section>
+
+<section class="band wrapper" aria-labelledby="live-h">
+<div class="wrap two">
+<div>
+<h2 id="live-h">Demo: live region</h2>
+<p class="lead">Accendete uno screen reader (NVDA, o VoiceOver con Cmd+F5) e premete i pulsanti. Il primo messaggio aspetta il suo turno, il secondo interrompe.</p>
+<div class="tools">
+<button class="btn" type="button" id="okBtn">Simula caricamento riuscito</button>
+<button class="btn ghost" type="button" id="koBtn">Simula errore del server</button>
+</div>
+<p style="margin-top:18px;font-weight:700">role="status" (polite)</p>
+<div class="region" id="esito" role="status"></div>
+<p style="margin-top:14px;font-weight:700">role="alert" (assertive)</p>
+<div class="region err" id="errore" role="alert"></div>
+</div>
+<div>
+<pre><code>&lt;!-- Le regioni esistono già, vuote --&gt;
+&lt;div id="esito" role="status"&gt;&lt;/div&gt;
+&lt;div id="errore" role="alert"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  okBtn.onclick = () =&gt; {
+    esito.textContent = "Caricamento in corso…";
+    setTimeout(() =&gt; {
+      esito.textContent = "Dati caricati: 3 libri";
+    }, 1500);
+  };
+  koBtn.onclick = () =&gt; {
+    errore.textContent =
+      "Errore: server non raggiungibile. Riprova.";
+  };
+&lt;/script&gt;</code></pre>
+<p class="note">Due regioni separate, già presenti nel DOM: più affidabile che cambiare ruolo alla stessa regione mentre la pagina è in uso.</p>
+</div>
+</div>
+</section>
+
+<section class="band wrapper" aria-labelledby="sol-h">
+<div class="wrap">
+<details id="sol">
+<summary id="sol-h">Mostra le soluzioni (solo alla fine)</summary>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th>Barriera</th><th>Criterio WCAG</th><th>Correzione</th></tr></thead>
+<tbody id="solBody"></tbody>
+</table></div>
+</details>
+</div>
+</section>
+</main>
+
+<script>
+{
+const sol=[
+['1','Il logo è un’immagine senza alt dentro un link: il link non ha nome.','1.1.1 Contenuti non testuali (A), 2.4.4 Scopo del link (A)','Aggiungere <code>alt="Libreria Lanterna, home"</code> all’immagine.'],
+['2','Testo grigio chiaro su bianco: contrasto circa 1,9:1.','1.4.3 Contrasto minimo (AA)','Colore più scuro, per esempio <code>#5f5f5f</code>, per arrivare almeno a 4,5:1.'],
+['3','Il campo di ricerca ha solo il placeholder, nessuna etichetta.','1.3.1 Informazioni e correlazioni (A), 3.3.2 Etichette o istruzioni (A)','Aggiungere <code>&lt;label for="q"&gt;Cerca un libro&lt;/label&gt;</code> (anche visivamente nascosta) o <code>aria-label</code>.'],
+['4','“Aggiungi al carrello” è un div: niente focus, niente tasti, niente ruolo.','2.1.1 Tastiera (A), 4.1.2 Nome, ruolo, valore (A)','Usare <code>&lt;button type="button"&gt;</code>.'],
+['5','Il pulsante “preferiti” contiene solo un’icona: nome vuoto, e lo stato acceso/spento non è esposto.','4.1.2 Nome, ruolo, valore (A)','<code>aria-label="Aggiungi ai preferiti"</code> e <code>aria-pressed</code> aggiornato dallo script.'],
+['6','I titoli dei libri sono div in grassetto, non intestazioni: lo screen reader non li trova nella navigazione per titoli.','1.3.1 Informazioni e correlazioni (A)','Usare <code>&lt;h3&gt;</code> per ogni titolo, sotto un <code>&lt;h2&gt;</code> di sezione.'],
+['7','Disponibile o esaurito è detto solo dal colore del pallino.','1.4.1 Uso del colore (A)','Aggiungere il testo “Disponibile” o “Esaurito” accanto al pallino.'],
+['8','Tre link “Leggi di più” identici: fuori contesto non dicono dove portano.','2.4.4 Scopo del link (A)','Testo specifico (“Leggi di più su Il giardino delle mappe”) o <code>aria-describedby</code> verso il titolo.'],
+['9','Il campo email ha <code>tabindex="1"</code>: è il primo elemento raggiunto con Tab, in fondo alla pagina.','2.4.3 Ordine del focus (A)','Togliere il tabindex: l’ordine del DOM basta.'],
+['10','Il contatore del carrello cambia, ma nessuno lo annuncia allo screen reader.','4.1.3 Messaggi di stato (AA)','Mettere il contatore in una regione <code>role="status"</code>.'],
+['+','Bonus: i link del negozio hanno <code>outline: none</code>, il focus da tastiera è invisibile.','2.4.7 Focus visibile (AA)','Togliere la regola, o definire uno stile <code>:focus-visible</code> ben visibile.']
+];
+document.getElementById('solBody').innerHTML=sol.map(r=>`<tr><td class="n">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+let n=0;
+window.aggiungi=function(){n++;document.getElementById('cart').textContent='Carrello ('+n+')';};
+
+const stage=document.getElementById('stage'),marks=document.getElementById('marks'),tog=document.getElementById('toggleMarks');
+let on=false;
+function draw(){
+  if(!on){marks.innerHTML='';return;}
+  const b=stage.getBoundingClientRect();
+  marks.innerHTML=[...stage.querySelectorAll('[data-bug]')].map(el=>{
+    const r=el.getBoundingClientRect();
+    const x=r.left-b.left,y=r.top-b.top;
+    const mx=Math.max(0,Math.min(b.width-30,x-12)),my=Math.max(0,y-14);
+    return `<div class="ring" style="left:${x-4}px;top:${y-4}px;width:${r.width+8}px;height:${r.height+8}px"></div><div class="mark" style="left:${mx}px;top:${my}px">${el.dataset.bug}</div>`;
+  }).join('');
+}
+const ro=new ResizeObserver(draw);ro.observe(stage);
+tog.addEventListener('click',()=>{on=!on;tog.setAttribute('aria-pressed',String(on));tog.textContent=on?'Nascondi i marcatori':'Mostra i marcatori';draw();});
+
+const msg=document.getElementById('copyMsg');
+document.getElementById('copyShop').addEventListener('click',async()=>{
+  const html=document.getElementById('shop').outerHTML;
+  try{await navigator.clipboard.writeText(html);msg.textContent='Codice copiato negli appunti.';}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=html;ta.setAttribute('aria-label','Codice del negozio');ta.style.cssText='width:100%;height:160px;margin-top:12px;font:13px monospace';
+    document.querySelector('.tools').after(ta);ta.select();msg.textContent='Copia non disponibile: il codice è nel riquadro, selezionato.';
+  }
+});
+
+const esito=document.getElementById('esito'),errore=document.getElementById('errore');
+document.getElementById('okBtn').addEventListener('click',()=>{errore.textContent='';esito.textContent='Caricamento in corso…';setTimeout(()=>{esito.textContent='Dati caricati: 3 libri';},1500);});
+document.getElementById('koBtn').addEventListener('click',()=>{esito.textContent='';errore.textContent='Errore: server non raggiungibile. Riprova.';});
+}
+</script>
+</body>
+</html>

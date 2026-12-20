@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 16 · Criterio 3.3.1: errori segnalati solo in rosso</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Quattro criteri, uno per principio” · Comprensibile</p>
+  <h1>Criterio 3.3.1: errori segnalati solo in rosso</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Un campo che diventa rosso quando il dato è sbagliato non spiega nulla: chi non distingue i colori non vede l’errore, lo screen reader non lo annuncia e nessuno sa come correggerlo. Il criterio 3.3.1 chiede di identificare l’errore <b>a parole</b>; il 3.3.3 chiede di suggerire la correzione. La versione corretta scrive il messaggio accanto al campo, lo collega con <code>aria-describedby</code>, segna il campo con <code>aria-invalid="true"</code> e porta il focus sul campo sbagliato.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>In entrambi i moduli scrivete <code>31-12-2026</code> e premete “Invia”.</li>
+    <li>Versione con il problema: il bordo diventa rosso, e basta. Provate a guardarla in scala di grigi (Chrome DevTools → Rendering → “Emulate vision deficiencies” → <i>Achromatopsia</i>): l’errore quasi scompare.</li>
+    <li>Versione corretta: compare “La data deve essere nel formato gg/mm/aaaa, per esempio 31/12/2026” e il focus torna sul campo.</li>
+    <li>Con lo screen reader: nella versione corretta, tornando sul campo si sente “Data di nascita, non valido, La data deve essere…”. In quella con il problema solo “Data di nascita, campo di testo”.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema:</span> solo colore</h2>
+    <div class="demo" id="demo-ko">
+      <form id="form-ko" novalidate>
+        <label for="data-ko">Data di nascita</label>
+        <input id="data-ko" name="data">
+        <button type="submit" class="comando">Invia</button>
+      </form>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre><pre data-da="js-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto:</span> errore a parole</h2>
+    <div class="demo" id="demo-ok">
+      <form id="form-ok" novalidate>
+        <label for="data-ok">Data di nascita</label>
+        <span class="aiuto" id="aiuto-data">Formato gg/mm/aaaa</span>
+        <input id="data-ok" name="data" aria-describedby="aiuto-data errore-data">
+        <p class="errore" id="errore-data"></p>
+        <button type="submit" class="comando">Invia</button>
+      </form>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre><pre data-da="js-ok"></pre></details>
+  </section>
+</div>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+form label { display: block; font-weight: 700; }
+form input { font: inherit; padding: .4rem; border: 2px solid #8a8473; display: block; margin: .25rem 0 .5rem; width: 100%; }
+form input:focus-visible { outline: 3px solid #A63F0A; outline-offset: 2px; }
+.aiuto { display: block; font-size: .9rem; color: #4d4839; }
+.errore { color: #A3201B; font-weight: 700; margin: 0 0 .5rem; min-height: 1.5rem; }
+.errore:not(:empty)::before { content: "⚠ "; }
+input.rosso, input[aria-invalid="true"] { border-color: #d12b24; background: #fdeaea; }
+</style>
+<script>
+const formatoValido = v => /^\d{2}\/\d{2}\/\d{4}$/.test(v.trim());
+</script>
+<script id="js-ko">
+document.getElementById("form-ko").addEventListener("submit", e => {
+  e.preventDefault();
+  const campo = document.getElementById("data-ko");
+  campo.classList.toggle("rosso", !formatoValido(campo.value));
+});
+</script>
+<script id="js-ok">
+document.getElementById("form-ok").addEventListener("submit", e => {
+  e.preventDefault();
+  const campo = document.getElementById("data-ok");
+  const errore = document.getElementById("errore-data");
+  if (formatoValido(campo.value)) {
+    campo.removeAttribute("aria-invalid");
+    errore.textContent = "";
+  } else {
+    campo.setAttribute("aria-invalid", "true");
+    errore.textContent = "La data deve essere nel formato gg/mm/aaaa, per esempio 31/12/2026.";
+    campo.focus();
+  }
+});
+</script>
+</body>
+</html>

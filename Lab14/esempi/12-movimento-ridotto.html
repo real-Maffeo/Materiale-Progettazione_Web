@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 12 · Rispettare prefers-reduced-motion</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Movimento, colori, zoom” · criteri 2.2.2, 2.3.3</p>
+  <h1>Rispettare prefers-reduced-motion</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Animazioni ampie, parallasse e scorrimenti continui possono dare nausea e vertigini a chi ha disturbi vestibolari, e distrarre chi ha difficoltà di attenzione. I sistemi operativi hanno un’impostazione “Riduci movimento”, che il CSS legge con la media query <code>prefers-reduced-motion</code>. Una pagina che la ignora continua ad animare tutto anche quando l’utente ha chiesto di non farlo.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Senza toccare nulla, entrambe le versioni si muovono.</li>
+    <li>Attivate la riduzione del movimento in uno di questi modi:
+      <ul>
+        <li><b>Chrome / Edge</b>: DevTools → menu <b>⋮</b> → More tools → <b>Rendering</b> → “Emulate CSS media feature prefers-reduced-motion” → <i>reduce</i>.</li>
+        <li><b>Firefox</b>: in <code>about:config</code> create <code>ui.prefersReducedMotion</code> come numero con valore <code>1</code>.</li>
+        <li><b>macOS</b>: Impostazioni di Sistema → Accessibilità → Schermo → Riduci movimento. <b>Windows</b>: Impostazioni → Accessibilità → Effetti visivi → Effetti di animazione: disattivati. <b>iOS</b>: Accessibilità → Movimento → Riduci movimento.</li>
+      </ul>
+    </li>
+    <li>Ora la versione con il problema continua a muoversi, quella corretta si ferma. Lo stato attuale è indicato qui: <b id="stato">—</b>.</li>
+    <li>Premete “Torna su” in fondo alla pagina: con la riduzione attiva, la versione corretta salta in alto senza scorrimento animato.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema</span></h2>
+    <div class="demo palco"><div class="palla anima-ko"></div></div>
+    <details><summary>Codice</summary><pre data-da="css-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto</span></h2>
+    <div class="demo palco"><div class="palla anima-ok"></div></div>
+    <details><summary>Codice</summary><pre data-da="css-ok"></pre></details>
+  </section>
+</div>
+
+<section class="spiega" aria-labelledby="t-nota">
+  <h2 id="t-nota">Da notare</h2>
+  <ul>
+    <li>Il codice della slide azzera durata di animazioni e transizioni su tutti gli elementi: le animazioni arrivano subito allo stato finale invece di sparire, quindi nulla resta “a metà”.</li>
+    <li>Una animazione infinita con durata quasi zero può continuare a ripetersi in modo velocissimo: per questo si aggiunge anche <code>animation-iteration-count: 1</code>.</li>
+    <li>La media query non sostituisce un pulsante di pausa: tutto ciò che si muove per più di 5 secondi deve poter essere fermato (criterio 2.2.2).</li>
+  </ul>
+</section>
+
+<p class="spazio">Spazio per provare lo scorrimento.</p>
+<p><a href="#contenuto" class="comando-link">Torna su</a></p>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.palco { height: 8rem; position: relative; overflow: hidden; }
+.palla { width: 3rem; height: 3rem; border-radius: 50%; background: #A63F0A; position: absolute; top: 2.5rem; left: 0; }
+.spazio { min-height: 90vh; color: #6b6555; }
+@keyframes avanti { from { transform: translateX(0) rotate(0); } to { transform: translateX(calc(100% * 6)) rotate(360deg); } }
+html { scroll-behavior: smooth; }
+</style>
+<style id="css-ko">
+/* Si muove sempre, qualunque cosa abbia scelto l'utente */
+.anima-ko {
+  animation: avanti 1.2s ease-in-out infinite alternate;
+}
+</style>
+<style id="css-ok">
+.anima-ok {
+  animation: avanti 1.2s ease-in-out infinite alternate;
+}
+/* Il codice della slide, con una riga in più */
+@media (prefers-reduced-motion: reduce) {
+  .anima-ok, .anima-ok::before, .anima-ok::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto !important; }
+}
+</style>
+<script>
+const mq = matchMedia("(prefers-reduced-motion: reduce)");
+function aggiorna() { document.getElementById("stato").textContent = mq.matches ? "movimento ridotto ATTIVO" : "movimento ridotto non attivo"; }
+aggiorna(); mq.addEventListener("change", aggiorna);
+</script>
+</body>
+</html>

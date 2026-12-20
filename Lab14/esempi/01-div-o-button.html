@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 1 · Un div non è un pulsante</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Quello che lo screen reader riceve”</p>
+  <h1>Un div non è un pulsante</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Un <code>&lt;div&gt;</code> con <code>onclick</code> sembra un pulsante e funziona con il mouse, ma per il browser è solo un contenitore di testo. Non riceve il focus, non risponde a <kbd>Invio</kbd> e <kbd>Spazio</kbd>, e lo screen reader annuncia solo “Salva”, senza dire che è un pulsante. Criteri violati: 2.1.1 Tastiera e 4.1.2 Nome, ruolo, valore.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Cliccate con il mouse su entrambi i “pulsanti”: funzionano tutti e due, il registro sotto conferma.</li>
+    <li>Cliccate sul titolo della pagina, poi premete <kbd>Tab</kbd> più volte. Il focus salta il div e si ferma solo sul <code>&lt;button&gt;</code>.</li>
+    <li>Con il focus sul <code>&lt;button&gt;</code> premete <kbd>Invio</kbd> e poi <kbd>Spazio</kbd>: il registro si aggiorna. Sul div non potete nemmeno arrivarci.</li>
+    <li>Aprite gli strumenti per sviluppatori (Chrome: <kbd>F12</kbd> → Elements → pannello <b>Accessibility</b>; Firefox: scheda <b>Accessibilità</b>). Selezionate i due elementi: il div ha ruolo <i>generic</i>, il pulsante ha ruolo <i>button</i> e nome “Salva”.</li>
+    <li>Con uno screen reader acceso (VoiceOver: <kbd>Cmd</kbd>+<kbd>F5</kbd>; NVDA: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd>) ascoltate come vengono annunciati.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema:</span> div</h2>
+    <div class="demo" id="demo-ko">
+      <div class="btn-finto" onclick="salva('registro-ko', 'div')">Salva</div>
+    </div>
+    <p class="registro" id="registro-ko">nessun salvataggio</p>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto:</span> button</h2>
+    <div class="demo" id="demo-ok">
+      <button type="button" class="btn-vero" onclick="salva('registro-ok', 'button')">Salva</button>
+    </div>
+    <p class="registro" id="registro-ok">nessun salvataggio</p>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre></details>
+  </section>
+</div>
+
+<h2>Lo stile è identico</h2>
+<p>I due elementi hanno lo stesso aspetto: a occhio non si distinguono. La differenza è tutta in ciò che il browser sa di loro.</p>
+<details><summary>CSS e JavaScript usati</summary><pre data-da="stile"></pre><pre data-da="codice"></pre></details>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+
+<style id="stile">
+.btn-finto, .btn-vero {
+  display: inline-block; font: inherit; padding: .5rem 1.25rem;
+  background: #14213D; color: #fff; border: 0; border-radius: 6px; cursor: pointer;
+}
+.btn-vero:focus-visible { outline: 3px solid #A63F0A; outline-offset: 3px; }
+</style>
+<script id="codice">
+function salva(registro, chi) {
+  registra(registro, "salvato (attivato dal " + chi + ")");
+}
+</script>
+</body>
+</html>

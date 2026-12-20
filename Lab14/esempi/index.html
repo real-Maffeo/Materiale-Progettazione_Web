@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempi eseguibili · Accessibilità nel Web</title>
+<link rel="stylesheet" href="esempi.css">
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">PWEB · Lezione sull’accessibilità</p>
+  <h1>Esempi eseguibili delle slide</h1>
+</header>
+<main id="contenuto" tabindex="-1">
+<section class="spiega" aria-labelledby="t-uso">
+  <h2 id="t-uso">Come usarli</h2>
+  <p>Ogni pagina riprende un esempio delle slide. In alto spiega il problema e dà le istruzioni per renderlo evidente; sotto ci sono la versione con il problema (bordo rosso) e quella corretta (bordo verde), funzionanti, con il codice in “Codice”. Aprite i file direttamente nel browser: non serve un server. Per alcuni esempi serve uno screen reader (VoiceOver: <kbd>Cmd</kbd>+<kbd>F5</kbd>; NVDA: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd>) o il pannello <b>Accessibility</b> dei DevTools.</p>
+  <p>Le versioni “con il problema” sono volutamente inaccessibili: il resto di ogni pagina invece no.</p>
+</section>
+
+<h2>HTML semantico e ARIA</h2>
+<ol>
+  <li><a href="01-div-o-button.html">Un div non è un pulsante</a> · slide “Quello che lo screen reader riceve”</li>
+  <li><a href="02-nome-accessibile.html">Il nome accessibile e chi vince</a> · slide “Ogni controllo deve dire chi è”</li>
+  <li><a href="03-aria-schede.html">ARIA descrive, non fa: le schede</a> · slide “Che cos’è ARIA”</li>
+  <li><a href="04-tabindex.html">tabindex in quattro valori</a> · slide “tabindex in quattro valori”</li>
+  <li><a href="05-bug-vai.html">Trova il bug: il div “Vai”</a> · slide “Questo codice è accessibile?”</li>
+  <li><a href="06-bug-salva.html">Trova il bug: il pulsante rifatto a mano</a> · slide “E questo?”</li>
+  <li><a href="07-live-region.html">Live region: annunciare ciò che cambia</a> · slide “Live region”</li>
+</ol>
+
+<h2>Focus</h2>
+<ol start="8">
+  <li><a href="08-focus-visibile.html">Focus sempre visibile</a> · slide “Chi governa il focus? Voi.”</li>
+  <li><a href="09-finestra-modale.html">Finestre modali con &lt;dialog&gt;</a> · stessa slide</li>
+  <li><a href="10-spa-cambio-pagina.html">Cambio di “pagina” in una SPA</a> · stessa slide</li>
+  <li><a href="11-ordine-e-salta-contenuto.html">Ordine del DOM e link “Salta al contenuto”</a> · stessa slide</li>
+</ol>
+<p>In fondo all’elenco c’è anche l’esempio 18, sulle trappole per il focus.</p>
+
+<h2>Preferenze dell’utente</h2>
+<ol start="12">
+  <li><a href="12-movimento-ridotto.html">Rispettare prefers-reduced-motion</a> · slide “Movimento, colori, zoom”</li>
+  <li><a href="13-contrasto-elevato.html">Contrasto elevato e forced-colors</a> · slide “Cosa sparisce quando il sistema impone i colori”</li>
+</ol>
+
+<h2>Un criterio per principio</h2>
+<ol start="14">
+  <li><a href="14-criterio-1-1-1-alt.html">1.1.1 · Un grafico senza alternativa</a> · Percepibile</li>
+  <li><a href="15-criterio-2-1-1-menu.html">2.1.1 · Un menu che si apre solo con il mouse</a> · Utilizzabile</li>
+  <li><a href="16-criterio-3-3-1-errori.html">3.3.1 · Errori segnalati solo in rosso</a> · Comprensibile</li>
+  <li><a href="17-criterio-4-1-2-interruttore.html">4.1.2 · Un interruttore on/off</a> · Robusto</li>
+</ol>
+
+<h2>Approfondimento</h2>
+<ol start="18">
+  <li><a href="18-trappola-focus.html">Quando il focus resta intrappolato</a> · criterio 2.1.2, collegato alla “Caccia alle barriere” e alla slide sul focus</li>
+</ol>
+</main>
+<footer class="piede"><p>File di supporto: <code>esempi.css</code> (stile comune), <code>esempi.js</code> (mostra il codice degli esempi), <code>gatto.svg</code>, <code>grafico-vendite.svg</code>.</p></footer>
+</body>
+</html>

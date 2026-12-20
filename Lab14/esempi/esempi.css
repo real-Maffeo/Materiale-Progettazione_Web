@@ -1,0 +1,83 @@
+/* Stile comune degli esempi della lezione sull'accessibilità */
+:root {
+  --ink: #14213D;
+  --paper: #F7F5EF;
+  --paper2: #ECE7DA;
+  --accent: #A63F0A;
+  --ok: #1E6B3A;
+  --ko: #A3201B;
+}
+* { box-sizing: border-box; }
+html { font-size: 112.5%; }
+body {
+  margin: 0;
+  font-family: "Atkinson Hyperlegible", Verdana, system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+.salta {
+  position: absolute; left: 1rem; top: -4rem;
+  background: var(--ink); color: var(--paper); padding: .5rem 1rem; z-index: 10;
+}
+.salta:focus { top: 1rem; }
+header.testa, main, footer.piede { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+header.testa { padding-top: 1.5rem; }
+header.testa p { margin: .25rem 0; }
+.occhiello { text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; font-weight: 700; color: var(--accent); }
+h1 { font-size: 2rem; line-height: 1.2; margin: .25rem 0 1rem; }
+h2 { font-size: 1.4rem; margin: 2rem 0 .5rem; }
+h3 { font-size: 1.1rem; margin: 1rem 0 .5rem; }
+a { color: var(--accent); }
+.spiega {
+  background: #fff; border-left: 6px solid var(--accent);
+  padding: .75rem 1.25rem; margin: 1rem 0;
+}
+.spiega h2 { margin-top: .5rem; }
+.spiega ol, .spiega ul { padding-left: 1.4rem; }
+.spiega li { margin: .3rem 0; }
+.colonne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; }
+.colonne > * { min-width: 0; }
+@media (max-width: 50rem) { .colonne { grid-template-columns: minmax(0, 1fr); } }
+.versione { background: #fff; border: 2px solid var(--paper2); padding: .5rem 1.25rem 1rem; }
+.versione.ko { border-top: 8px solid var(--ko); }
+.versione.okv { border-top: 8px solid var(--ok); }
+.versione h2 { margin-top: .5rem; }
+.etichetta { font-weight: 700; }
+.ko .etichetta { color: var(--ko); }
+.okv .etichetta { color: var(--ok); }
+.demo { border: 2px dashed #b9b2a2; padding: 1rem; margin: .75rem 0; background: var(--paper); }
+details { margin: .5rem 0; }
+summary { cursor: pointer; font-weight: 700; }
+pre {
+  background: var(--ink); color: var(--paper);
+  padding: .75rem 1rem; overflow-x: auto;
+  font: .85rem/1.45 "JetBrains Mono", Menlo, Consolas, monospace;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+code { font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: .92em; }
+p code, li code { background: var(--paper2); padding: 0 .25em; }
+.registro {
+  font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: .85rem;
+  background: var(--paper2); padding: .5rem .75rem; min-height: 2.5rem; margin: .5rem 0 0;
+}
+.registro::before { content: "Registro: "; font-weight: 700; }
+kbd {
+  font-family: "JetBrains Mono", Menlo, Consolas, monospace; font-size: .85em;
+  border: 1px solid #8a8473; border-bottom-width: 3px; border-radius: 4px;
+  padding: 0 .35em; background: #fff;
+}
+button.comando {
+  font: inherit; padding: .4rem .9rem; border: 2px solid var(--ink);
+  background: #fff; color: var(--ink); border-radius: 6px; cursor: pointer;
+}
+footer.piede { padding-bottom: 3rem; margin-top: 2rem; font-size: .9rem; }
+/* Focus ben visibile nelle parti "di servizio" della pagina */
+header.testa a:focus-visible, footer.piede a:focus-visible, .spiega a:focus-visible,
+summary:focus-visible, button.comando:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+table { border-collapse: collapse; }
+th, td { border: 1px solid #b9b2a2; padding: .3rem .6rem; text-align: left; }
+/* Destinazione del link "Salta al contenuto": riceve il focus senza contorno */
+main[tabindex="-1"]:focus { outline: none; }

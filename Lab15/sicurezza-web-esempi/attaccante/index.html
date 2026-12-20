@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Sito dell'attaccante</title>
+<style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;background:#fff4f4}</style></head>
+<body>
+<h1>Sito dell'attaccante</h1>
+<p>Questo server simula un sito diverso da quello della vittima (<code>localhost:8000</code>).
+Avviarlo con <code>php -S 127.0.0.1:9000 -t attaccante</code>.</p>
+<ul>
+  <li><a href="http://127.0.0.1:9000/csrf.html">csrf.html</a>: invia richieste al sito della vittima (CSRF)</li>
+  <li><a href="http://127.0.0.1:9000/ruba.php">ruba.php</a>: registro dei cookie e delle password rubate</li>
+  <li><a href="http://127.0.0.1:9000/finto-login.html">finto-login.html</a>: pagina di phishing (open redirect)</li>
+  <li><a href="http://localhost:9000/clickjacking.html">clickjacking.html</a>: il sito della vittima dentro un iframe invisibile</li>
+</ul>
+</body></html>

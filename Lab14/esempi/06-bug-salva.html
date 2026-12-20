@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 6 · Trova il bug: il pulsante rifatto a mano</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “E questo?”</p>
+  <h1>Trova il bug: il pulsante rifatto a mano</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <ul>
+    <li><b>aria-label inutile.</b> Il testo visibile “Salva” basta già come nome. <code>aria-label</code> lo <b>sostituisce</b>: lo screen reader dice “Salva i dati nel database”. Qui il criterio 2.5.3 è rispettato perché il nome contiene “Salva”; se fosse <code>aria-label="Memorizza i dati"</code>, chi dice “clic Salva” con il controllo vocale non otterrebbe nulla. Per aggiungere contesto si usa <code>aria-describedby</code>.</li>
+    <li><b>Cose che il browser fa già.</b> Ruolo, focus e tasti sono riscritti a mano: sono più punti in cui sbagliare. In questo esempio <code>gestisciTasto()</code> gestisce solo <kbd>Invio</kbd>: <kbd>Spazio</kbd> non attiva il pulsante e fa scorrere la pagina. Un <code>&lt;button&gt;</code> gestisce entrambi: <kbd>Invio</kbd> attiva subito, <kbd>Spazio</kbd> al rilascio del tasto.</li>
+  </ul>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Premete <kbd>Tab</kbd> fino al div “Salva”: qui il focus arriva, grazie a <code>tabindex="0"</code>.</li>
+    <li>Premete <kbd>Invio</kbd>: il registro dice “salvato”. Ora premete <kbd>Spazio</kbd>: niente salvataggio, e la pagina scorre verso il basso.</li>
+    <li>Fate lo stesso sul <code>&lt;button&gt;</code> della versione corretta: entrambi i tasti funzionano e la pagina non scorre.</li>
+    <li>Nei DevTools (pannello <b>Accessibility</b>) confrontate il nome calcolato: “Salva i dati nel database” per il div, “Salva” per il pulsante.</li>
+    <li>Provate la variante C con il controllo vocale (macOS: Impostazioni → Accessibilità → Controllo vocale; Windows: Accesso vocale) dicendo “clic Salva”.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema</span></h2>
+    <div class="demo" id="demo-ko">
+      <div class="pulsante-custom" role="button" tabindex="0"
+           aria-label="Salva i dati nel database"
+           onclick="salvaDati('registro-ko')" onkeydown="gestisciTasto(event)">
+        Salva
+      </div>
+    </div>
+    <p class="registro" id="registro-ko">—</p>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre><pre data-da="js-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto</span></h2>
+    <div class="demo" id="demo-ok">
+      <button type="button" class="pulsante-custom" onclick="salvaDati('registro-ok')">Salva</button>
+    </div>
+    <p class="registro" id="registro-ok">—</p>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre></details>
+  </section>
+</div>
+
+<h2>C · Quando aria-label viola il criterio 2.5.3</h2>
+<div class="demo" id="demo-c">
+  <button type="button" class="pulsante-custom" aria-label="Memorizza i dati" onclick="salvaDati('registro-c')">Salva</button>
+</div>
+<p class="registro" id="registro-c">—</p>
+<details><summary>Codice</summary><pre data-da="demo-c"></pre></details>
+<p>Si vede “Salva”, ma il nome accessibile è “Memorizza i dati”: il comando vocale “clic Salva” non lo trova.</p>
+
+<p class="spazio">Spazio vuoto per rendere visibile lo scorrimento della pagina quando si preme Spazio sul div.</p>
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.pulsante-custom { display: inline-block; font: inherit; padding: .4rem 1.2rem; background: #14213D; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+.pulsante-custom:focus-visible { outline: 3px solid #A63F0A; outline-offset: 3px; }
+.spazio { min-height: 120vh; color: #6b6555; }
+</style>
+<script id="js-ko">
+function salvaDati(registro) {
+  registra(registro, "dati salvati");
+}
+// Gestione dei tasti scritta a mano: solo Invio, Spazio dimenticato
+function gestisciTasto(e) {
+  if (e.key === "Enter") salvaDati("registro-ko");
+}
+</script>
+</body>
+</html>

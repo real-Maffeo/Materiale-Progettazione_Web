@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 10 · Cambio di pagina in una SPA</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Chi governa il focus? Voi.” · single page application</p>
+  <h1>Cambio di “pagina” in una SPA</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>In una single page application il JavaScript sostituisce il contenuto senza ricaricare la pagina. Il browser non annuncia nulla: il focus resta sul link appena premuto, lo screen reader tace e il titolo della scheda del browser non cambia. Chi non vede non sa che la “pagina” è cambiata. La soluzione ha due parti, con scopi diversi:</p>
+  <ul>
+    <li><b>Spostare il focus sul nuovo <code>&lt;h1&gt;</code></b> (con <code>tabindex="-1"</code> per poterlo ricevere). È questo che fa <b>annunciare</b> il cambio: lo screen reader legge l’elemento che riceve il focus, e da lì si prosegue nel nuovo contenuto.</li>
+    <li><b>Aggiornare <code>document.title</code></b>. Non serve all’annuncio, e infatti cambiarlo non fa parlare lo screen reader. Serve perché il titolo del documento è il nome della pagina in tutti gli altri posti: la scheda e la finestra del browser, la cronologia e il menu del pulsante Indietro, i preferiti, l’elenco delle finestre aperte. Chi usa uno screen reader lo sente quando cambia scheda o finestra, oppure quando chiede “dove sono?” (NVDA: <kbd>Ins</kbd>+<kbd>T</kbd>). In un sito tradizionale ogni pagina ha il suo <code>&lt;title&gt;</code>; in una SPA il documento è sempre lo stesso, e se nessuno lo aggiorna tutte le “pagine” si chiamano allo stesso modo. È il criterio 2.4.2 Titolo della pagina.</li>
+  </ul>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Con lo screen reader acceso, nella mini-app con il problema premete “Carrello”: il contenuto cambia, ma lo screen reader non dice nulla e il focus resta sul link. Premete <kbd>Tab</kbd>: si va al link successivo del menu, non nel nuovo contenuto.</li>
+    <li>Fate lo stesso nella mini-app corretta: lo screen reader legge “Carrello, titolo livello 3” perché il focus è passato sul titolo.</li>
+    <li>Per il titolo del documento: dopo aver aperto il Carrello premete <kbd>Ins</kbd>+<kbd>T</kbd> con NVDA, oppure guardate il nome della scheda del browser. Nella mini-app corretta dice “Carrello · Libreria Lanterna”, in quella con il problema resta il nome di partenza.</li>
+    <li>Senza screen reader: guardate dove si trova il contorno del focus dopo il clic, e il titolo della scheda del browser.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema</span></h2>
+    <div class="demo" id="demo-ko">
+      <nav aria-label="Mini-app con il problema">
+        <a href="#home" data-vista="home">Home</a> ·
+        <a href="#carrello" data-vista="carrello">Carrello</a> ·
+        <a href="#profilo" data-vista="profilo">Profilo</a>
+      </nav>
+      <div class="vista" id="vista-ko"><h3>Home</h3><p>Novità della settimana.</p></div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="js-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto</span></h2>
+    <div class="demo" id="demo-ok">
+      <nav aria-label="Mini-app corretta">
+        <a href="#home" data-vista="home">Home</a> ·
+        <a href="#carrello" data-vista="carrello">Carrello</a> ·
+        <a href="#profilo" data-vista="profilo">Profilo</a>
+      </nav>
+      <div class="vista" id="vista-ok"><h3 tabindex="-1">Home</h3><p>Novità della settimana.</p></div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="js-ok"></pre></details>
+  </section>
+</div>
+<p>Nella pagina vera il titolo della vista sarebbe un <code>&lt;h1&gt;</code>; qui è un <code>&lt;h3&gt;</code> per rispettare la struttura di questa pagina di esempio.</p>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.vista { background: #fff; padding: .5rem 1rem; margin-top: .75rem; }
+.demo nav a:focus-visible { outline: 3px solid #A63F0A; outline-offset: 2px; }
+.vista h3:focus { outline: 3px dashed #A63F0A; outline-offset: 4px; }
+</style>
+<script>
+const contenuti = {
+  home: ["Home", "Novità della settimana."],
+  carrello: ["Carrello", "2 libri, totale 34,00 €."],
+  profilo: ["Profilo", "Ordini recenti e indirizzi."]
+};
+</script>
+<script id="js-ko">
+// Con il problema: cambia solo il contenuto
+document.querySelectorAll("#demo-ko [data-vista]").forEach(link => {
+  link.addEventListener("click", e => {
+    e.preventDefault();
+    const [titolo, testo] = contenuti[link.dataset.vista];
+    document.getElementById("vista-ko").innerHTML = `<h3>${titolo}</h3><p>${testo}</p>`;
+  });
+});
+</script>
+<script id="js-ok">
+// Corretto: focus sul nuovo titolo e titolo del documento aggiornato
+document.querySelectorAll("#demo-ok [data-vista]").forEach(link => {
+  link.addEventListener("click", e => {
+    e.preventDefault();
+    const [titolo, testo] = contenuti[link.dataset.vista];
+    const vista = document.getElementById("vista-ok");
+    vista.innerHTML = `<h3 tabindex="-1">${titolo}</h3><p>${testo}</p>`;
+    vista.querySelector("h3").focus();
+    document.title = titolo + " · Libreria Lanterna";
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>2024-12-06</title>
+    <style>
+        body {
+            display: flex;
+            margin: 2rem;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+        }
+        table {
+            border: 1px solid black;
+            border-collapse: collapse;
+            margin: 2rem auto;
+        }
+        th {
+            background-color: lightgoldenrodyellow;
+            width: 10rem;
+            border: 1px solid black;
+        }
+        td {
+            border: 1px solid black;
+            background-color: lightcyan;
+            padding: 0.2rem;
+            text-align: center;
+        }
+        #gioco {
+            max-width: 500px;
+            background-color: lightgray;
+            width: 50%;
+            padding: 1rem;
+            min-height: 30rem;
+        }
+        #ff {
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+        input {
+            width: 12rem;
+            margin: 1rem;
+        }
+        input[type="submit"] {
+            width: fit-content;
+            font-weight: bold;
+        }
+        label {
+            margin: 1rem;
+            font-weight: bold;
+        }
+        #classifica {
+            padding: 1rem;
+            max-width: 500px;
+            background-color: blue;
+            width: 50%;
+            min-height: 30rem;
+        }
+        #nome:invalid {
+            background-color: orange;
+        }
+        #rig {
+            display: flex;
+            padding: 2rem;
+        }
+        #rig > div {
+            background-color: white;
+            height: 2rem;
+            width: 2rem;
+            border: 2px solid black;
+            margin: 0.2rem;
+        }
+        #rig > div.targ {
+            background-color: red;
+        }
+    </style>
+    <script>
+        'use strict';
+        // Gestisce la classifica dei giocatori.
+        class Tabella {
+            // elemento è il riferimento alla tabella
+            constructor(elemento) {
+                this.elemento = elemento;
+                // Array di oggetti {nome, punti} 
+                this.risultati = [];
+                // Aggiorna la tabella con i risultati correnti
+                this.aggiorna();
+            }
+            // Aggiunge un nuovo risultato alla classifica e aggiorna la tabella
+            aggiungi(nome, punti) {
+                this.risultati.push({ nome, punti });
+                this.aggiorna();
+            }
+            // Verifica se un nome è già presente nella classifica
+            presente(nome) {
+                return this.risultati.some(risultato => risultato.nome === nome);
+            }
+            // Aggiorna la tabella HTML con i risultati correnti
+            aggiorna() {
+                this.risultati.sort((a, b) => b.punti - a.punti);
+
+                const corpo = document.createElement('tbody');
+                const intestazione = document.createElement('tr');
+                // Aggiunge le intestazioni delle colonne
+                for (const titolo of ['Nome', 'Punteggio']) {
+                    const cella = document.createElement('th');
+                    cella.textContent = titolo;
+                    intestazione.appendChild(cella);
+                }
+                corpo.appendChild(intestazione);
+                // Aggiunge le righe dei risultati
+                for (const risultato of this.risultati) {
+                    const riga = document.createElement('tr');
+                    for (const valore of [risultato.nome, risultato.punti]) {
+                        const cella = document.createElement('td');
+                        cella.textContent = valore;
+                        riga.appendChild(cella);
+                    }
+                    corpo.appendChild(riga);
+                }
+                // Sostituisce il contenuto della tabella con il nuovo corpo
+                this.elemento.replaceChildren(corpo);
+            }
+        }
+
+        // Rappresenta una singola casella.
+        class Casella {
+            // funzioneSparo è la funzione da chiamare quando la casella viene cliccata
+            constructor(funzioneSparo) {
+                this.attiva = false;
+                this.elemento = document.createElement('div');
+                this.elemento.addEventListener('click', () => {
+                    if (this.attiva) funzioneSparo();
+                });
+            }
+            // Accende la casella e la rende cliccabile
+            accendi() {
+                this.attiva = true;
+                this.elemento.classList.add('targ');
+            }
+            // Spegne la casella e la rende non cliccabile
+            spegni() {
+                this.attiva = false;
+                this.elemento.classList.remove('targ');
+            }
+        }
+
+        // Costanti di configurazione del gioco
+        const DIM = 10;
+        const DURATA = 20000;
+        const INTERVALLO_CASELLE = 2000;
+        const DURATA_ROSSO = 1000;
+
+        // Gestisce una singola partita.
+        class Partita {
+            // contenitore è l'elemento HTML dove verrà visualizzata la partita
+            // nome è il nome del giocatore
+            // allaFine è la funzione da chiamare quando la partita termina
+            constructor(contenitore, nome, allaFine) {
+                this.nome = nome;
+                this.allaFine = allaFine;
+                this.punti = 0;
+                this.inGioco = false;
+                this.accensioni = 0;
+                this.casellaAttiva = null;
+                this.timerAccensione = null;
+                // Crea l'elemento che contiene le caselle
+                this.elemento = document.createElement('div');
+                this.elemento.id = 'rig';
+                this.caselle = [];
+                // Crea le caselle e le aggiunge all'elemento
+                for (let i = 0; i < DIM; i++) {
+                    const casella = new Casella(() => this.sparo());
+                    this.caselle.push(casella);
+                    this.elemento.appendChild(casella.elemento);
+                }
+                // Aggiunge l'elemento al contenitore della partita
+                contenitore.appendChild(this.elemento);
+            }
+            // Avvia la partita, accendendo le caselle a intervalli regolari
+            avvia() {
+                if (this.inGioco) return;
+                this.inGioco = true;
+                // Accende la prima casella immediatamente
+                this.nuovaCasella();
+                // Imposta un intervallo per accendere nuove caselle ogni INTERVALLO_CASELLE millisecondi
+                this.timerAccensione = setInterval(
+                    () => this.nuovaCasella(),
+                    INTERVALLO_CASELLE
+                );
+                // Imposta un timeout per terminare la partita dopo DURATA millisecondi
+                setTimeout(() => this.termina(), DURATA);
+            }
+            // Spegne la casella attiva, se presente
+            spegniCasella() {
+                if (this.casellaAttiva !== null) {
+                    this.casellaAttiva.spegni();
+                    this.casellaAttiva = null;
+                }
+            }
+            // Accende una nuova casella a caso, spegnendo quella attiva precedente
+            nuovaCasella() {
+                if (!this.inGioco ||
+                    this.accensioni >= DURATA / INTERVALLO_CASELLE) return;
+                // Spegne la casella attiva precedente
+                this.spegniCasella();
+                // Sceglie una nuova casella a caso
+                const indice = Math.floor(this.caselle.length * Math.random());
+                // Accende la nuova casella e aggiorna lo stato della partita
+                this.casellaAttiva = this.caselle[indice];
+                this.casellaAttiva.accendi();
+                this.accensioni++;
+                // Imposta un timeout per spegnere la casella dopo DURATA_ROSSO millisecondi
+                clearTimeout(this.timerSpegnimento);
+                // Salva il riferimento al timeout per poterlo cancellare se necessario
+                this.timerSpegnimento = setTimeout(() => this.spegniCasella(),DURATA_ROSSO);
+            }
+            // Gestisce il click sulla casella attiva, incrementando i punti se la partita è in corso
+            sparo() {
+                if (this.inGioco) this.punti++;
+            }
+            // Termina la partita, spegnendo le caselle e rimuovendo l'elemento dal DOM
+            termina() {
+                if (!this.inGioco) return;
+                this.inGioco = false;
+                // Cancella i timer per evitare che vengano eseguiti dopo la fine della partita
+                clearInterval(this.timerAccensione);
+                clearTimeout(this.timerSpegnimento);
+                // Spegne la casella attiva e rimuove l'elemento dal DOM
+                this.spegniCasella();   
+                this.elemento.remove();
+                // Chiama la funzione allaFine per aggiornare la classifica con il nome e i punti del giocatore
+                this.allaFine(this.nome, this.punti);
+            }
+        }
+        // Gestisce l'interfaccia e l'avvio delle partite.
+        class Gioco {
+            constructor() {
+                this.contenitore = document.getElementById('gioco');
+                this.form = document.getElementById('ff');
+                this.nome = document.getElementById('nome');
+                this.pulsanteAvvio = document.getElementById('avvio');
+                this.classifica = new Tabella(document.querySelector('#classifica table'));
+                this.partita = null;
+                // Aggiunge gli event listener per il form e il campo nome
+                this.form.addEventListener('submit',evento => this.avvio(evento));
+                this.nome.addEventListener('input',() => this.controlla());
+                // Controlla la validità del nome all'inizio
+                this.controlla();
+            }
+            // Controlla se il nome inserito è valido e non è già presente nella classifica
+            controlla() {
+                this.nome.setCustomValidity('');
+                if (this.classifica.presente(this.nome.value)) {
+                    this.nome.setCustomValidity('Nome utente già presente in classifica');
+                    this.nome.reportValidity();
+                }
+                // Abilita o disabilita il pulsante di avvio in base alla validità del nome
+                const valido = this.nome.checkValidity();
+                this.pulsanteAvvio.disabled = !valido;
+                return valido;
+            }
+            // Avvia una nuova partita se non ce n'è già una in corso e il nome è valido
+            avvio(evento) {
+                // Impedisce il comportamento predefinito del form
+                evento.preventDefault();
+                // Se c'è già una partita in corso o il nome non è valido, non fa nulla
+                if (this.partita !== null || !this.controlla()) return;
+                this.form.style.display = 'none';
+                this.partita = new Partita(this.contenitore, this.nome.value, 
+                      (nome, punti) => this.concludiPartita(nome, punti)
+                );
+                this.partita.avvia();
+            }
+            // Conclude la partita, aggiornando la classifica e ripristinando il form
+            concludiPartita(nome, punti) {
+                this.classifica.aggiungi(nome, punti);
+                this.partita = null;
+                this.form.style.display = 'flex';
+                this.nome.value = '';
+                this.controlla();
+            }
+        }
+        document.addEventListener('DOMContentLoaded',() => new Gioco());
+    </script>
+</head>
+<body>
+    <div id="gioco">
+        <form id="ff">
+            <label for="nome">Inserisci il tuo nome e gioca:</label>
+            <input
+                type="text"
+                id="nome"
+                pattern="[A-Z][A-Za-z]{2,9}"
+                required
+            >
+            <input type="submit" value="Gioca" id="avvio">
+        </form>
+    </div>
+    <div id="classifica">
+        <table></table>
+    </div>
+</body>
+</html>

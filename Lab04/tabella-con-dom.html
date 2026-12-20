@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+    <head>
+        <title>Tabella costruita con il DOM</title>
+        <meta charset="utf-8">
+        <style>
+            table {
+                border: solid 1px blue;
+                border-collapse: collapse;
+            }
+            td { border: solid 1px blue;    }
+            td.pr { background-color: aqua; }
+        </style>
+    </head>
+    <body>
+        <script>
+            function primo(n) {
+                if (n < 2) return false;
+                const limite = Math.sqrt(n);
+                for (let i = 2; i <= limite; i++) {
+                    if (n % i === 0) return false;
+                }
+                return true;
+            }
+
+            function creaRiga(colonne, primoNumero) {
+                const riga = document.createElement("tr");
+                for (let i = 0; i < colonne; i++) {
+                    const numero = primoNumero + i;
+                    const cella = document.createElement("td");
+                    if (primo(numero)) {
+                        cella.classList.add("pr");
+                    }
+                    cella.textContent = numero;
+                    riga.appendChild(cella);
+                }
+                return riga;
+            }
+
+            function creaTabella(righe, colonne) {
+                const tabella = document.createElement("table");
+                const corpo = document.createElement("tbody");
+                for (let i = 0; i < righe; i++) {
+                    corpo.appendChild(creaRiga(colonne, i * colonne + 1));
+                }
+                tabella.appendChild(corpo);
+                const b = document.querySelector("body"); 
+                b.appendChild(tabella);
+            }
+
+            const rispostaRighe = prompt("Quante righe?", "5");
+            const rispostaColonne = prompt("Quante colonne?", "4");
+
+            // Se una o entrambe le risposte sono null non fa niente
+            if (rispostaRighe !== null && rispostaColonne !== null) {
+                    const righe = Number(rispostaRighe);
+                    const colonne = Number(rispostaColonne);
+                    // Se righe e colonne sono numeri interi positivi, crea la tabella
+                    if (Number.isInteger(righe) && righe > 0 &&
+                        Number.isInteger(colonne) && colonne > 0) {
+                        creaTabella(righe, colonne);
+                    } else {
+                        // Altrimenti, mostra un messaggio di errore
+                        alert("Inserisci numeri interi positivi per righe e colonne.");
+                    }
+            }
+            
+        </script>
+    </body>
+</html>

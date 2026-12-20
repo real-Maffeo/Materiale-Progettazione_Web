@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 5 · Trova il bug: il div “Vai”</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Questo codice è accessibile?”</p>
+  <h1>Trova il bug: il div “Vai”</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Il div ha <code>role="button"</code>, una descrizione e uno stato, quindi allo screen reader sembra un pulsante completo. Ma:</p>
+  <ul>
+    <li><b>Niente focus:</b> un div non riceve il focus, servirebbe <code>tabindex="0"</code>.</li>
+    <li><b>Niente tasti:</b> <code>role="button"</code> non aggiunge <kbd>Invio</kbd> e <kbd>Spazio</kbd>, vanno gestiti a mano.</li>
+    <li><b>Uno stato da gestire:</b> <code>aria-pressed</code> promette un pulsante on/off. Se il JavaScript non lo aggiorna, lo screen reader annuncia uno stato falso; se il pulsante non è un on/off, l’attributo non va messo.</li>
+  </ul>
+  <p>In più, un “Vai” che porta a un’altra pagina forse dovrebbe essere un link, non un pulsante.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Cliccate “Vai” con il mouse in entrambe le versioni: il registro si aggiorna.</li>
+    <li>Ora premete <kbd>Tab</kbd> partendo dal titolo: nella versione con il problema il focus non si ferma mai su “Vai”.</li>
+    <li>Nei DevTools (pannello <b>Accessibility</b>) selezionate il div: ruolo <i>button</i>, nome “Vai”, descrizione “Vai alla pagina…”, <i>pressed: false</i>. Tutto promesso, nulla funziona da tastiera.</li>
+    <li>Cliccate il div con il mouse e guardate di nuovo: <i>pressed</i> resta <i>false</i>, perché nessuno lo aggiorna.</li>
+    <li>Con lo screen reader acceso, nella versione corretta sentirete “Vai, pulsante, Vai alla pagina con le informazioni dettagliate”.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema</span></h2>
+    <div class="demo" id="demo-ko">
+      <div role="button" aria-describedby="more-info" aria-pressed="false" class="vai" onclick="vai('registro-ko')">
+        Vai
+      </div>
+      <div id="more-info">Vai alla pagina con le informazioni dettagliate.</div>
+    </div>
+    <p class="registro" id="registro-ko">—</p>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto</span></h2>
+    <div class="demo" id="demo-ok">
+      <button type="button" aria-describedby="more-info-2" class="vai" onclick="vai('registro-ok')">Vai</button>
+      <div id="more-info-2">Vai alla pagina con le informazioni dettagliate.</div>
+    </div>
+    <p class="registro" id="registro-ok">—</p>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre></details>
+    <p>Se “Vai” cambia pagina, ancora meglio un link: <code>&lt;a href="dettagli.html"&gt;Informazioni dettagliate&lt;/a&gt;</code>.</p>
+  </section>
+</div>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.vai { display: inline-block; font: inherit; padding: .4rem 1.2rem; background: #14213D; color: #fff; border: 0; border-radius: 6px; cursor: pointer; margin-bottom: .5rem; }
+button.vai:focus-visible { outline: 3px solid #A63F0A; outline-offset: 3px; }
+</style>
+<script>
+function vai(registro) { registra(registro, "“Vai” attivato: qui si aprirebbe la pagina dei dettagli"); }
+</script>
+</body>
+</html>

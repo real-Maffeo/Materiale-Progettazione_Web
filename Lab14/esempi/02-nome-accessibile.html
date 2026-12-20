@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 2 · Il nome accessibile e chi vince</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Ogni controllo deve dire chi è” · criterio 4.1.2</p>
+  <h1>Il nome accessibile e chi vince</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Ogni link, pulsante o campo ha un <b>nome accessibile</b>: è la parola che lo screen reader pronuncia e che il controllo vocale usa (“clic Salva”). Il browser lo calcola da più fonti, in quest’ordine di priorità: <code>aria-labelledby</code>, poi <code>aria-label</code>, poi label / alt / contenuto, infine <code>title</code>. Se il controllo non ha nessuna di queste fonti resta <b>senza nome</b>, e se ne ha più di una vince quella più in alto, anche quando non corrisponde al testo visibile.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Aprite gli strumenti per sviluppatori (Chrome: <kbd>F12</kbd> → Elements → pannello <b>Accessibility</b>, sezione <i>Computed properties → Name</i>; Firefox: scheda <b>Accessibilità</b>).</li>
+    <li>Selezionate uno alla volta gli elementi della parte A: il nome calcolato è sempre “il mio gatto” (o “Chiudi”), anche se arriva da fonti diverse.</li>
+    <li>Nella parte B selezionate gli elementi senza nome: il pannello mostra un nome vuoto. Con lo screen reader sentirete solo “pulsante” o “link”, oppure il nome del file dell’immagine.</li>
+    <li>Nella parte C confrontate il testo visibile con il nome calcolato: vince sempre la fonte più in alto nella classifica.</li>
+    <li>Con uno screen reader acceso, passate con <kbd>Tab</kbd> su tutti gli elementi e ascoltate.</li>
+  </ol>
+</section>
+
+<h2>A · Quattro modi corretti di dare un nome</h2>
+<div class="demo" id="demo-a">
+  <!-- Dal contenuto -->
+  <p><a href="#gatto">il mio gatto</a></p>
+  <!-- Dall’alt di un’immagine -->
+  <p><a href="#gatto"><img src="gatto.svg" alt="il mio gatto" width="80" height="60"></a></p>
+  <!-- Da una label -->
+  <p><label for="g">il mio gatto</label> <input type="checkbox" id="g"></p>
+  <!-- Da ARIA, se non c’è testo visibile -->
+  <p><button type="button" class="x" aria-label="Chiudi">×</button></p>
+</div>
+<details><summary>Codice</summary><pre data-da="demo-a"></pre></details>
+
+<h2>B · Controlli senza nome (il problema)</h2>
+<div class="demo" id="demo-b">
+  <!-- Immagine senza alt dentro un link: il nome diventa il nome del file, o niente -->
+  <p><a href="#gatto"><img src="gatto.svg" width="80" height="60"></a></p>
+  <!-- Pulsante con solo un simbolo: lo screen reader dice “×” o niente -->
+  <p><button type="button" class="x">×</button></p>
+  <!-- Campo senza label: il testo accanto non è collegato -->
+  <p>il mio gatto <input type="checkbox"></p>
+</div>
+<details><summary>Codice</summary><pre data-da="demo-b"></pre></details>
+
+<h2>C · Chi vince quando le fonti sono più di una</h2>
+<p id="nome-esterno">Elimina definitivamente</p>
+<div class="demo" id="demo-c">
+  <!-- aria-labelledby batte aria-label: nome = “Elimina definitivamente” -->
+  <p><button type="button" aria-labelledby="nome-esterno" aria-label="Cestino">Elimina</button></p>
+  <!-- aria-label batte il contenuto: nome = “Chiudi la finestra”, il testo “OK” è ignorato -->
+  <p><button type="button" aria-label="Chiudi la finestra">OK</button></p>
+  <!-- Il contenuto batte title: nome = “Stampa”, title diventa la descrizione -->
+  <p><button type="button" title="Stampa la pagina corrente">Stampa</button></p>
+  <!-- Solo title: lo usa come nome, ma è l’ultima spiaggia -->
+  <p><button type="button" class="x" title="Impostazioni">⚙</button></p>
+</div>
+<details><summary>Codice</summary><pre data-da="demo-c"></pre></details>
+<p>Il secondo pulsante della parte C mostra il rischio più comune: chi vede legge “OK”, lo screen reader dice “Chiudi la finestra”, e chi usa il controllo vocale dicendo “clic OK” non ottiene nulla (criterio 2.5.3 Etichetta nel nome).</p>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.demo button { font: inherit; padding: .3rem .9rem; }
+.demo button.x { font-size: 1.4rem; line-height: 1; padding: .2rem .6rem; }
+#nome-esterno { font-weight: 700; }
+</style>
+</body>
+</html>

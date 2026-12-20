@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 18 · Quando il focus resta intrappolato</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Criterio 2.1.2 Nessun impedimento all’uso della tastiera (livello A)</p>
+  <h1>Quando il focus resta intrappolato</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Una <b>trappola per il focus</b> è un punto della pagina in cui chi usa la tastiera può entrare ma da cui non riesce più a uscire. Con il mouse basta cliccare altrove; con la tastiera, un interruttore o il controllo vocale non c’è alternativa: si resta bloccati, e spesso l’unica via d’uscita è chiudere la scheda. Per questo il criterio 2.1.2 è di livello A, ed è uno dei quattro criteri che le WCAG chiamano di <b>non interferenza</b> (con 1.4.2 Controllo del sonoro, 2.2.2 Pausa, stop, nascondi e 2.3.1 Tre lampeggiamenti): devono essere rispettati da <b>tutto</b> il contenuto della pagina, anche dalle parti per cui si offre una versione alternativa accessibile, perché un solo errore di questo tipo impedisce di usare tutto il resto, compresa l’alternativa.</p>
+  <p>Le trappole quasi sempre nascono da codice scritto con buone intenzioni. Tre casi tipici:</p>
+  <ul>
+    <li><b>Un campo che si “prende” il tasto Tab</b>, per esempio un editor di codice che usa <kbd>Tab</kbd> per inserire un rientro.</li>
+    <li><b>Una finestra che trattiene il focus ma non si può chiudere</b> da tastiera.</li>
+    <li><b>Una validazione che riporta il focus sul campo</b> finché il dato non è corretto.</li>
+  </ul>
+  <p>Trattenere il focus non è sempre sbagliato: una finestra modale <b>deve</b> tenerlo al suo interno. Il criterio chiede solo che esista un’uscita con i tasti normali (<kbd>Tab</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd>, frecce, <kbd>Esc</kbd>) oppure che l’uscita sia spiegata all’utente.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <p>Usate solo la tastiera, senza toccare il mouse: è l’unico modo per accorgersi di una trappola. Il registro in fondo alla pagina mostra a ogni passo dove si trova il focus. Se restate davvero bloccati, ricaricate la pagina (<kbd>Cmd</kbd>+<kbd>R</kbd> o <kbd>F5</kbd>): in questo caso è permesso.</p>
+  <ol>
+    <li><b>Caso A</b>: entrate con <kbd>Tab</kbd> nell’editor con il problema e provate a uscirne con <kbd>Tab</kbd> o <kbd>Shift</kbd>+<kbd>Tab</kbd>. Ogni pressione inserisce un rientro: non si esce più. Nella versione corretta premete <kbd>Esc</kbd> e poi <kbd>Tab</kbd>.</li>
+    <li><b>Caso B</b>: aprite la finestra con il problema (<kbd>Invio</kbd>) e cercate di chiuderla. <kbd>Tab</kbd> gira solo dentro la finestra, <kbd>Esc</kbd> non fa nulla, e la “X” non si raggiunge perché è un <code>&lt;span&gt;</code>. Nella versione corretta funzionano <kbd>Esc</kbd> e il pulsante “Chiudi”.</li>
+    <li><b>Caso C</b>: entrate nel campo CAP con il problema, scrivete “abc” e premete <kbd>Tab</kbd>. Il focus torna sul campo, ogni volta. Nella versione corretta compare un messaggio di errore, ma potete proseguire e correggere dopo.</li>
+  </ol>
+</section>
+
+<h2>A · Un editor che si prende il tasto Tab</h2>
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-a-ko">
+    <h3 id="t-a-ko"><span class="etichetta">Con il problema</span></h3>
+    <div class="demo" id="demo-a-ko">
+      <label for="editor-ko">Codice CSS</label>
+      <textarea id="editor-ko" rows="5">button {
+color: white;
+}</textarea>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-a-ko"></pre><pre data-da="js-a-ko"></pre></details>
+  </section>
+  <section class="versione okv" aria-labelledby="t-a-ok">
+    <h3 id="t-a-ok"><span class="etichetta">Corretto</span></h3>
+    <div class="demo" id="demo-a-ok">
+      <label for="editor-ok">Codice CSS</label>
+      <p class="aiuto" id="aiuto-editor">Tab inserisce un rientro. Per uscire dall’editor premete Esc e poi Tab.</p>
+      <textarea id="editor-ok" rows="5" aria-describedby="aiuto-editor">button {
+color: white;
+}</textarea>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-a-ok"></pre><pre data-da="js-a-ok"></pre></details>
+  </section>
+</div>
+<p>È la soluzione degli editor di codice veri: in CodeMirror <kbd>Esc</kbd> “libera” il tasto <kbd>Tab</kbd>, in VS Code lo fa <kbd>Ctrl</kbd>+<kbd>M</kbd>, e un testo vicino al campo lo dice. Senza istruzioni l’uscita esisterebbe, ma nessuno la troverebbe.</p>
+
+<h2>B · Una finestra che non si può chiudere</h2>
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-b-ko">
+    <h3 id="t-b-ko"><span class="etichetta">Con il problema</span></h3>
+    <div class="demo" id="demo-b-ko">
+      <button type="button" class="comando" onclick="apriKo()">Apri l’offerta</button>
+      <div id="finestra-ko" class="finestra" hidden>
+        <span class="x" onclick="chiudiKo()">×</span>
+        <h4>Sconto del 10%</h4>
+        <p><label for="mail-ko">Email</label> <input id="mail-ko" type="email"></p>
+        <button type="button" class="comando">Iscriviti</button>
+      </div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-b-ko"></pre><pre data-da="js-b-ko"></pre></details>
+  </section>
+  <section class="versione okv" aria-labelledby="t-b-ok">
+    <h3 id="t-b-ok"><span class="etichetta">Corretto</span></h3>
+    <div class="demo" id="demo-b-ok">
+      <button type="button" class="comando" onclick="finestraOk.showModal()">Apri l’offerta</button>
+      <dialog id="finestraOk" class="finestra" aria-labelledby="titolo-ok">
+        <button type="button" class="x" aria-label="Chiudi" onclick="finestraOk.close()">×</button>
+        <h4 id="titolo-ok">Sconto del 10%</h4>
+        <p><label for="mail-ok">Email</label> <input id="mail-ok" type="email"></p>
+        <button type="button" class="comando">Iscriviti</button>
+      </dialog>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-b-ok"></pre></details>
+  </section>
+</div>
+<p>Il problema non è che il focus resti nella finestra: è giusto, perché la pagina dietro è coperta. Il problema è che l’unica uscita, la “X”, funziona solo con il mouse. <code>&lt;dialog&gt;</code> con <code>showModal()</code> trattiene il focus e chiude con <kbd>Esc</kbd> senza codice aggiuntivo; la “X” è un <code>&lt;button&gt;</code> con un nome accessibile.</p>
+
+<h2>C · Una validazione che non lascia andare</h2>
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-c-ko">
+    <h3 id="t-c-ko"><span class="etichetta">Con il problema</span></h3>
+    <div class="demo" id="demo-c-ko">
+      <p><label for="cap-ko">CAP</label> <input id="cap-ko" inputmode="numeric"></p>
+      <p><label for="citta-ko">Città</label> <input id="citta-ko"></p>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-c-ko"></pre><pre data-da="js-c-ko"></pre></details>
+  </section>
+  <section class="versione okv" aria-labelledby="t-c-ok">
+    <h3 id="t-c-ok"><span class="etichetta">Corretto</span></h3>
+    <div class="demo" id="demo-c-ok">
+      <p><label for="cap-ok">CAP</label> <input id="cap-ok" inputmode="numeric" aria-describedby="errore-cap"></p>
+      <p class="errore" id="errore-cap"></p>
+      <p><label for="citta-ok">Città</label> <input id="citta-ok"></p>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-c-ok"></pre><pre data-da="js-c-ok"></pre></details>
+  </section>
+</div>
+<p>Riportare il focus sul campo sbagliato con <code>focus()</code> dentro l’evento <code>blur</code> sembra un aiuto, ma impedisce di andare avanti, di tornare indietro o di raggiungere qualunque altro elemento finché il dato non è valido. Chi non sa cosa scrivere resta bloccato. La versione corretta segnala l’errore a parole (criterio 3.3.1) e lascia libero il focus; il controllo definitivo si fa all’invio del modulo.</p>
+
+<section class="spiega" aria-labelledby="t-bad">
+  <h2 id="t-bad">E nella Before and After Demonstration del W3C?</h2>
+  <p>Nella pagina Home “Before” il focus sembra intrappolato, ma per il W3C il criterio 2.1.2 è superato: da tastiera si esce. Lì l’effetto nasce da altro, cioè da un focus invisibile (<code>outline</code> tolto) e da uno script che toglie il focus appena un elemento lo riceve. Chi preme <kbd>Tab</kbd> non vede dove si trova e ha l’impressione di non andare avanti. È un buon esempio per distinguere una trappola vera da una navigazione solo molto difficile.</p>
+</section>
+
+<p class="registro" id="registro" aria-hidden="true">premete Tab</p>
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+
+<style>
+.demo label { font-weight: 700; display: block; }
+.demo textarea { font: .9rem/1.4 "JetBrains Mono", Menlo, Consolas, monospace; width: 100%; padding: .4rem; border: 2px solid #8a8473; }
+.demo input { font: inherit; padding: .3rem; border: 2px solid #8a8473; width: 100%; }
+.demo textarea:focus-visible, .demo input:focus-visible, .demo button:focus-visible { outline: 3px solid #A63F0A; outline-offset: 2px; }
+.aiuto { font-size: .9rem; color: #4d4839; margin: .2rem 0 .4rem; }
+.errore { color: #A3201B; font-weight: 700; min-height: 1.4rem; margin: 0; }
+.finestra { position: relative; background: #fff; border: 2px solid #14213D; border-radius: 8px; padding: 1rem 1.25rem; margin-top: .75rem; max-width: 22rem; }
+dialog.finestra { margin: auto; }
+dialog::backdrop { background: rgba(20,33,61,.6); }
+.finestra h4 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.x { position: absolute; top: .3rem; right: .5rem; font-size: 1.6rem; line-height: 1; cursor: pointer; background: none; border: 0; color: #14213D; padding: .1rem .4rem; }
+#registro { position: sticky; bottom: 0; }
+</style>
+<script id="js-a-ko">
+// Tab inserisce un rientro, sempre: non c'è modo di uscire dal campo
+document.getElementById("editor-ko").addEventListener("keydown", e => {
+  if (e.key === "Tab") {
+    e.preventDefault();
+    const t = e.target, i = t.selectionStart;
+    t.setRangeText("  ", i, t.selectionEnd, "end");
+  }
+});
+</script>
+<script id="js-a-ok">
+// Tab inserisce un rientro, ma dopo Esc torna al suo comportamento normale
+const editorOk = document.getElementById("editor-ok");
+let tabLibero = false;
+editorOk.addEventListener("keydown", e => {
+  if (e.key === "Escape") { tabLibero = true; return; }
+  if (e.key === "Tab" && !tabLibero) {
+    e.preventDefault();
+    editorOk.setRangeText("  ", editorOk.selectionStart, editorOk.selectionEnd, "end");
+  }
+});
+editorOk.addEventListener("focus", () => { tabLibero = false; });
+</script>
+<script id="js-b-ko">
+// Il focus gira solo dentro la finestra, ma l'unica uscita è una X cliccabile col mouse
+const finestraKo = document.getElementById("finestra-ko");
+function apriKo() {
+  finestraKo.hidden = false;
+  finestraKo.querySelector("input").focus();
+}
+function chiudiKo() { finestraKo.hidden = true; }
+finestraKo.addEventListener("keydown", e => {
+  if (e.key !== "Tab") return;
+  const elementi = [...finestraKo.querySelectorAll("input, button")];
+  const primo = elementi[0], ultimo = elementi[elementi.length - 1];
+  if (e.shiftKey && document.activeElement === primo) { e.preventDefault(); ultimo.focus(); }
+  else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primo.focus(); }
+});
+</script>
+<script id="js-c-ko">
+// Se il CAP non è valido, il focus viene riportato sul campo: non si esce
+const capKo = document.getElementById("cap-ko");
+capKo.addEventListener("blur", () => {
+  if (capKo.value !== "" && !/^\d{5}$/.test(capKo.value)) {
+    setTimeout(() => capKo.focus(), 0);
+  }
+});
+</script>
+<script id="js-c-ok">
+// L'errore viene segnalato a parole, ma il focus resta libero
+const capOk = document.getElementById("cap-ok");
+const erroreCap = document.getElementById("errore-cap");
+capOk.addEventListener("blur", () => {
+  const valido = capOk.value === "" || /^\d{5}$/.test(capOk.value);
+  if (valido) capOk.removeAttribute("aria-invalid");
+  else capOk.setAttribute("aria-invalid", "true");
+  erroreCap.textContent = valido ? "" : "Il CAP è formato da 5 cifre, per esempio 56122.";
+});
+</script>
+<script>
+document.addEventListener("focusin", e => {
+  const el = e.target;
+  if (el === document.body || el.tagName === "MAIN") return;
+  const nome = el.labels && el.labels[0] ? el.labels[0].textContent : (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 30);
+  const zona = el.closest("[id^=demo-]");
+  registra("registro", "focus su “" + nome + "”" + (zona ? " (" + zona.id.replace("demo-", "caso ").replace("-ko", ", con il problema").replace("-ok", ", corretto") + ")" : ""));
+});
+</script>
+</body>
+</html>

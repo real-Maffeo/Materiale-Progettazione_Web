@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 7 · Live region: annunciare ciò che cambia</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Live region: annunciare ciò che cambia” · criterio 4.1.3</p>
+  <h1>Live region: annunciare ciò che cambia</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Quando un messaggio compare nella pagina senza che il focus si sposti (“Aggiunto al carrello”, “Server non raggiungibile”), chi vede lo nota, ma lo screen reader resta zitto: legge solo ciò che ha il focus o ciò che l’utente esplora. Il criterio 4.1.3 chiede che questi messaggi di stato vengano annunciati. Si usano le <b>live region</b>: <code>role="status"</code> (educata, aspetta il suo turno) e <code>role="alert"</code> (assertiva: ha la precedenza, solo per errori veri). Il contenitore deve esistere nel DOM <b>prima</b> che cambi il testo.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <p>Questo esempio si capisce solo ascoltando: accendete lo screen reader (VoiceOver: <kbd>Cmd</kbd>+<kbd>F5</kbd>; NVDA: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd>; senza screen reader, in Chrome si può usare il pannello <b>Accessibility</b> per vedere il ruolo <i>status</i> / <i>alert</i>).</p>
+  <ol>
+    <li>Raggiungete con <kbd>Tab</kbd> i pulsanti della versione con il problema e premeteli: il messaggio compare a video ma lo screen reader non dice nulla.</li>
+    <li>Fate lo stesso nella versione corretta: “Aggiungi al carrello” viene annunciato dopo il nome del pulsante, “Simula un errore” viene annunciato anch’esso, spesso con un segnale sonoro o la parola “avviso”.</li>
+    <li>Per sentire la differenza tra le due, usate la sezione “Polite o assertive?” più sotto: serve un messaggio lungo già in lettura.</li>
+    <li>Premete “Carica i dati (aria-live creato al volo)”: la regione viene creata insieme al messaggio, e molti screen reader non lo annunciano. È l’errore più comune.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema</span></h2>
+    <div class="demo" id="demo-ko">
+      <button type="button" class="comando" onclick="esitoKo.textContent = 'Aggiunto al carrello'">Aggiungi al carrello</button>
+      <button type="button" class="comando" onclick="erroreKo.textContent = 'Server non raggiungibile'">Simula un errore</button>
+      <!-- Contenitori normali: il testo cambia, nessuno lo annuncia -->
+      <div id="esitoKo" class="messaggio"></div>
+      <div id="erroreKo" class="messaggio errore"></div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre></details>
+
+    <h3>Variante: regione creata al volo</h3>
+    <div class="demo" id="demo-ko2">
+      <button type="button" class="comando" onclick="caricaAlVolo()">Carica i dati (aria-live creato al volo)</button>
+      <div id="contenitore"></div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko2"></pre><pre data-da="js-ko2"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto</span></h2>
+    <div class="demo" id="demo-ok">
+      <button type="button" class="comando" onclick="esito.textContent = 'Aggiunto al carrello'">Aggiungi al carrello</button>
+      <button type="button" class="comando" onclick="errore.textContent = 'Server non raggiungibile'">Simula un errore</button>
+      <!-- Nel DOM fin dall’inizio, vuote -->
+      <div id="esito" role="status" class="messaggio"></div>
+      <div id="errore" role="alert" class="messaggio errore"></div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre></details>
+  </section>
+</div>
+
+
+<section aria-labelledby="t-priorita">
+  <h2 id="t-priorita">Polite o assertive? La priorità si sente solo con un messaggio lungo</h2>
+  <p>Premendo un pulsante lo screen reader legge prima il nome del pulsante, che è brevissimo: non c’è niente da interrompere, e status e alert sembrano uguali. Qui ogni pulsante fa partire un messaggio <b>lungo</b> in una regione polite e, un secondo dopo, un secondo messaggio breve.</p>
+  <div class="demo" id="demo-priorita">
+    <button type="button" class="comando" onclick="prova(false)">Messaggio lungo + secondo messaggio polite</button>
+    <button type="button" class="comando" onclick="prova(true)">Messaggio lungo + errore assertive</button>
+    <div id="lungo" role="status" class="messaggio"></div>
+    <div id="secondo" role="status" class="messaggio"></div>
+    <div id="urgente" role="alert" class="messaggio errore"></div>
+  </div>
+  <details><summary>Codice</summary><pre data-da="demo-priorita"></pre><pre data-da="js-priorita"></pre></details>
+  <p><b>Cosa aspettarsi.</b> Con il primo pulsante il secondo messaggio aspetta la fine di quello lungo. Con il secondo l’errore ha la precedenza, ma il comportamento esatto dipende dallo screen reader. La specifica ARIA chiede di avvisare l’utente “immediatamente”, ma non obbliga a troncare la frase in corso. Alcune combinazioni di browser e screen reader interrompono la lettura. Molte altre, compresi spesso NVDA e JAWS su Windows e VoiceOver su Mac, finiscono la frase in corso e poi leggono l’errore prima degli altri messaggi in coda. TalkBack su Android tratta di solito assertive come polite. Se nella vostra prova l’alert non interrompe, non è un errore della pagina: è il motivo per cui un messaggio importante non deve dipendere solo dall’interruzione.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-nota">
+  <h2 id="t-nota">Da notare</h2>
+  <ul>
+    <li>Se premete due volte lo stesso pulsante, il testo non cambia e non viene annunciato di nuovo. Nelle app vere si svuota la regione e si riscrive il messaggio, oppure si aggiunge un dettaglio (“Aggiunto al carrello: 2 articoli”).</li>
+    <li>Non usate <code>role="alert"</code> per conferme normali: passa davanti a tutto il resto e, dove lo screen reader lo supporta, interrompe la lettura in corso.</li>
+  </ul>
+</section>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.messaggio { min-height: 1.6rem; margin-top: .6rem; font-weight: 700; color: #1E6B3A; }
+.messaggio.errore { color: #A3201B; }
+</style>
+<script id="js-priorita">
+const testoLungo = "Caricamento completato: 24 libri trovati nella categoria Narrativa, " +
+  "ordinati per data di pubblicazione, dal più recente al meno recente, con i prezzi aggiornati a oggi.";
+function prova(assertivo) {
+  // Svuota le regioni, poi scrive: il testo deve cambiare per essere annunciato
+  [lungo, secondo, urgente].forEach(r => r.textContent = "");
+  setTimeout(() => {
+    lungo.textContent = testoLungo;
+    setTimeout(() => {
+      if (assertivo) urgente.textContent = "Errore: connessione al server persa.";
+      else secondo.textContent = "Filtro applicato.";
+    }, 1000);
+  }, 100);
+}
+</script>
+<script id="js-ko2">
+// La regione nasce insieme al messaggio: spesso lo screen reader non la nota
+function caricaAlVolo() {
+  const div = document.createElement("div");
+  div.setAttribute("aria-live", "polite");
+  div.className = "messaggio";
+  div.textContent = "Dati caricati";
+  document.getElementById("contenitore").replaceChildren(div);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Crittografia giocattolo</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; }
+  fieldset { margin-bottom: 1.2rem; border-radius: 8px; }
+  input { font-family: monospace; }
+  output { display: block; font-family: monospace; background: #f3f3f3; padding: .5rem; margin-top: .4rem; white-space: pre-wrap; word-break: break-all; }
+  .bar { display: inline-block; background: #0b7a75; height: .8rem; vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>Crittografia giocattolo</h1>
+<p>Esempi didattici: <b>non</b> usare questi algoritmi per proteggere dati reali (tranne SHA-256, che è vero).</p>
+
+<fieldset><legend>Cesare</legend>
+  <input id="cTesto" value="ATTACCA ALL'ALBA" size="30"> k = <input id="cK" type="number" value="3" min="-25" max="25">
+  <output id="cOut"></output>
+</fieldset>
+
+<fieldset><legend>Analisi delle frequenze (del testo cifrato qui sopra)</legend>
+  <output id="fOut"></output>
+</fieldset>
+
+<fieldset><legend>Vigenère</legend>
+  <input id="vTesto" value="HELLO DEAR READERS" size="30"> chiave <input id="vChiave" value="HOTDOG" size="10">
+  <output id="vOut"></output>
+</fieldset>
+
+<fieldset><legend>Metodo di Friedman (lunghezza della chiave di Vigenère)</legend>
+  <textarea id="fTesto" rows="4" cols="70">La sicurezza di un sistema non dipende dal segreto del metodo ma soltanto dal segreto della chiave. Questo principio fu formulato da Kerckhoffs alla fine dell'Ottocento e vale ancora oggi per tutti i cifrari moderni. Il cifrario di Vigenere sembrava impossibile da rompere perche la stessa lettera in chiaro diventa ogni volta una lettera diversa, e quindi le frequenze delle lettere si confondono. Il suo punto debole pero e la chiave corta che si ripete sempre uguale lungo tutto il messaggio. Chi intercetta abbastanza testo cifrato puo scoprire la lunghezza della chiave con la statistica e poi attaccare ogni colonna come se fosse un semplice cifrario di Cesare, contando quale lettera compare piu spesso.</textarea><br>
+  chiave <input id="fChiave" value="LUNA" size="10">
+  <output id="frOut"></output>
+</fieldset>
+
+<fieldset><legend>Diffie-Hellman</legend>
+  p <input id="dP" value="23" size="5"> g <input id="dG" value="5" size="3">
+  segreto di Alice a <input id="dA" value="6" size="4"> segreto di Bob b <input id="dB" value="15" size="4">
+  <output id="dOut"></output>
+</fieldset>
+
+<fieldset><legend>RSA da libro</legend>
+  p <input id="rP" value="7" size="5"> q <input id="rQ" value="13" size="5"> e <input id="rE" value="5" size="4">
+  messaggio m (&lt; n) <input id="rM" value="69" size="6">
+  <output id="rOut"></output>
+</fieldset>
+
+<fieldset><legend>SHA-256 (Web Crypto API)</legend>
+  <input id="hTesto" value="password" size="30">
+  <output id="hOut"></output>
+</fieldset>
+
+<script src="crypto-giocattolo.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+function aggiorna() {
+  const c = cesare($('cTesto').value, Number($('cK').value));
+  $('cOut').textContent = c;
+  $('fOut').innerHTML = '';
+  for (const [lettera, n] of frequenze(c).slice(0, 8)) {
+    const riga = document.createElement('div');
+    riga.textContent = lettera + ' ';
+    const barra = document.createElement('span');
+    barra.className = 'bar';
+    barra.style.width = (n * 14) + 'px';
+    riga.append(barra, ' ' + n);
+    $('fOut').append(riga);
+  }
+
+  const v = vigenere($('vTesto').value, $('vChiave').value || 'A');
+  $('vOut').textContent = 'cifrato:   ' + v + '\ndecifrato: ' + vigenere(v, $('vChiave').value || 'A', true);
+
+  const fc = vigenere($('fTesto').value, $('fChiave').value || 'A');
+  let righe = 'IC del testo in chiaro: ' + indiceCoincidenza($('fTesto').value).toFixed(3) + '\n';
+  for (let L = 1; L <= 10; L++) {
+    const ic = icMedio(fc, L);
+    righe += 'L = ' + String(L).padStart(2) + '  IC medio = ' + ic.toFixed(3) + '  ' + '#'.repeat(Math.round(ic * 500)) + '\n';
+  }
+  $('frOut').textContent = righe;
+
+  const d = diffieHellman($('dP').value, $('dG').value, $('dA').value, $('dB').value);
+  $('dOut').textContent =
+    `Alice invia A = g^a mod p = ${d.A}\nBob invia   B = g^b mod p = ${d.B}\n` +
+    `Alice calcola B^a mod p = ${d.kAlice}\nBob calcola   A^b mod p = ${d.kBob}\n` +
+    `Eve vede solo p, g, A, B.`;
+
+  const k = rsaChiavi($('rP').value, $('rQ').value, $('rE').value);
+  const m = BigInt($('rM').value);
+  const cif = rsaCifra(m, k.e, k.n);
+  $('rOut').textContent =
+    `n = ${k.n}, z = ${k.z}, d = ${k.d}  (e·d mod z = ${(k.e * k.d) % k.z})\n` +
+    `chiave pubblica (n, e) = (${k.n}, ${k.e})   chiave privata (n, d) = (${k.n}, ${k.d})\n` +
+    `c = m^e mod n = ${cif}\nm = c^d mod n = ${rsaDecifra(cif, k.d, k.n)}`;
+
+  sha256($('hTesto').value).then(h => $('hOut').textContent = h);
+}
+document.querySelectorAll('input, textarea').forEach(i => i.addEventListener('input', aggiorna));
+aggiorna();
+</script>
+</body>
+</html>

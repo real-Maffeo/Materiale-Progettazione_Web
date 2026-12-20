@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="utf-8">
+    <title>Movimento con WASD</title>
+    <style>
+        #area {
+        /* Imposta la posizione relativa per creare un contesto di posizionamento
+           in questo modo left e top di quadrato sono relativi all'area */
+            position: relative;
+            width: 400px;
+            height: 250px;
+            border: 2px solid black;
+        }
+
+        #quadrato {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            background-color: blue;
+        }
+    </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const passo = 10;
+            const area = document.getElementById("area");
+            const quadrato = document.getElementById("quadrato");
+            let x = 0;
+            let y = 0;
+
+            document.addEventListener("keydown", function (e) {
+                switch (e.key.toLowerCase()) {
+                    case "w": y -= passo; break;
+                    case "a": x -= passo; break;
+                    case "s": y += passo; break;
+                    case "d": x += passo; break;
+                    default: return;
+                }
+
+                // Calcola i limiti massimi per x e y in modo che il quadrato non esca dall'area
+                // offsetWidth e offsetHeight restituiscono le dimensioni del quadrato compresive 
+                // di bordi se ci sono
+                // clientWidth e clientHeight restituiscono le dimensioni dell'area senza bordi
+                const maxX = area.clientWidth - quadrato.offsetWidth;
+                const maxY = area.clientHeight - quadrato.offsetHeight;
+                x = Math.max(0, Math.min(x, maxX));
+                y = Math.max(0, Math.min(y, maxY));
+
+                quadrato.style.left = x + "px";
+                quadrato.style.top = y + "px";
+            });
+        });
+    </script>
+</head>
+
+<body>
+    <p>Usa W, A, S e D per spostare il quadrato.</p>
+    <div id="area">
+        <div id="quadrato"></div>
+    </div>
+</body>
+
+</html>

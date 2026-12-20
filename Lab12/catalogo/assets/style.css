@@ -1,0 +1,35 @@
+/* Minimal styling */
+body {
+    margin: 2rem; 
+}
+.container { 
+    max-width: 900px; 
+    margin: 0 auto; 
+}
+h1 { 
+    margin-bottom: .25rem; 
+}
+.subtitle { 
+    color: #555; 
+    margin-top: 0; 
+}
+.catalog { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 1rem; 
+}
+.catalog th, .catalog td { 
+    border: 1px solid #ddd; 
+    padding: .5rem .75rem; 
+    text-align: left; 
+}
+.catalog th { 
+    background: #f6f6f6; 
+}
+.notice { 
+    background:#fffbeb; 
+    border:1px solid #facc15; 
+    padding:.75rem; 
+    margin-top:1rem; 
+    border-radius:.35rem; 
+}

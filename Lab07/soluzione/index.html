@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preventivi di noleggio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Preventivi di noleggio</h1>
+    <p>Configura un veicolo e aggiungi il preventivo all'elenco.</p>
+
+    <section>
+    <form id="form-noleggio">
+      <h2>Nuovo preventivo</h2>
+      <label for="tipo">Tipo di veicolo</label>
+      <select id="tipo" name="tipo">
+        <option value="automobile" selected>Automobile</option>
+        <option value="furgone">Furgone</option>
+      </select>
+
+      <label for="modello">Modello</label>
+      <input id="modello" name="modello" type="text" required>
+
+      <label for="tariffa">Tariffa giornaliera (€)</label>
+      <input id="tariffa" name="tariffa" type="number" min="0.01" step="0.01" required>
+
+      <label for="giorni">Giorni di noleggio</label>
+      <input id="giorni" name="giorni" type="number" min="1" step="1" required>
+
+      <fieldset id="campi-automobile">
+        <legend>Opzioni automobile</legend>
+        <label class="opzione">
+        <input id="seggiolino" name="seggiolino" type="checkbox"> Seggiolino (+5 &euro; al giorno)</label>
+      </fieldset>
+
+      <fieldset id="campi-furgone" hidden disabled>
+        <legend>Opzioni furgone</legend>
+        <label for="capacita">Capacità di carico (kg)</label>
+        <input id="capacita" name="capacita" type="number" min="1" step="1" required>
+        <label class="opzione">
+        <input id="servizio-carico" name="servizioCarico" type="checkbox"> Servizio di carico (+30 &euro; una tantum)</label>
+      </fieldset>
+
+      <button type="submit">Aggiungi preventivo</button>
+    </form>
+    </section>
+    <section>
+      <h2>Elenco preventivi</h2>
+      <p id="stato-vuoto">Nessun preventivo inserito.</p>
+      <table id="tabella-preventivi" hidden>
+        <thead>
+          <tr>
+            <th scope="col">Veicolo e opzioni</th>
+            <th scope="col">Tariffa al giorno</th>
+            <th scope="col">Giorni</th>
+            <th scope="col">Costo</th>
+            <th scope="col">Azioni</th>
+          </tr>
+        </thead>
+        <tbody id="elenco-preventivi"></tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 13 · Contrasto elevato e forced-colors</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Cosa sparisce quando il sistema impone i colori” · criteri 1.4.11, 1.1.1</p>
+  <h1>Contrasto elevato e forced-colors</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Con i temi a contrasto elevato di Windows il sistema sostituisce i colori della pagina con pochi colori scelti dall’utente. Il browser sostituisce i colori di testo, sfondo e bordi e toglie le ombre. Tutto ciò che era disegnato solo con il colore di sfondo o con un’ombra sparisce: il “pulsante” fatto con un div colorato diventa testo semplice, un campo senza bordo (con un’ombra al posto del bordo) diventa invisibile, i pallini disegnati come cerchi colorati scompaiono. Il CSS può riconoscere questa modalità con <code>@media (forced-colors: active)</code> e usare i colori di sistema (<code>ButtonText</code>, <code>CanvasText</code>, <code>Highlight</code>…).</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Attivate la modalità forzata in uno di questi modi:
+      <ul>
+        <li><b>Chrome / Edge</b>: DevTools → menu <b>⋮</b> → More tools → <b>Rendering</b> → “Emulate CSS media feature forced-colors” → <i>active</i>.</li>
+        <li><b>Windows 11</b>: Impostazioni → Accessibilità → Temi a contrasto → scegliete un tema → Applica (<kbd>Alt</kbd> sinistro + <kbd>Maiusc</kbd> sinistro + <kbd>Stamp</kbd> lo attiva e disattiva).</li>
+        <li><b>Firefox</b>: Impostazioni → Generale → Colori → “Gestisci colori…” → Sostituisci i colori della pagina: Sempre.</li>
+      </ul>
+    </li>
+    <li>Confrontate le due versioni: in quella con il problema spariscono la forma del “pulsante”, il bordo del campo di ricerca e i pallini dell’elenco; in quella corretta restano.</li>
+    <li>Stato attuale: <b id="stato">—</b>.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema</span></h2>
+    <div class="demo" id="demo-ko">
+      <div class="ko-pulsante">Aggiungi al carrello</div>
+      <p><input class="ko-campo" type="search" aria-label="Cerca un libro" placeholder="Cerca un libro"></p>
+      <ul class="ko-lista">
+        <li>Spedizione gratuita</li>
+        <li>Reso entro 30 giorni</li>
+      </ul>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre><pre data-da="css-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto</span></h2>
+    <div class="demo" id="demo-ok">
+      <button type="button" class="ok-pulsante">Aggiungi al carrello</button>
+      <p><input class="ok-campo" type="search" aria-label="Cerca un libro" placeholder="Cerca un libro"></p>
+      <ul class="ok-lista">
+        <li>Spedizione gratuita</li>
+        <li>Reso entro 30 giorni</li>
+      </ul>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre><pre data-da="css-ok"></pre></details>
+  </section>
+</div>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style id="css-ko">
+/* Tutto disegnato con sfondi e ombre: in modalità forzata sparisce */
+.ko-pulsante {
+  display: inline-block; padding: .5rem 1.2rem; cursor: pointer;
+  background: #14213D; color: #fff; border: 0; border-radius: 6px;
+}
+.ko-campo {
+  font: inherit; padding: .5rem; width: 100%;
+  border: 0; background: #ECE7DA; box-shadow: inset 0 0 0 2px #ccc5b3;
+}
+.ko-lista { list-style: none; padding: 0; }
+/* Pallini disegnati con il solo colore di sfondo */
+.ko-lista li::before {
+  content: ""; display: inline-block; width: .8rem; height: .8rem;
+  margin-right: .6rem; border-radius: 50%; background: #1E6B3A;
+}
+</style>
+<style id="css-ok">
+/* Elementi veri e bordi veri: restano visibili */
+.ok-pulsante {
+  font: inherit; padding: .5rem 1.2rem; cursor: pointer;
+  background: #14213D; color: #fff; border: 2px solid transparent; border-radius: 6px;
+}
+.ok-pulsante:focus-visible { outline: 3px solid #A63F0A; outline-offset: 3px; }
+.ok-campo {
+  font: inherit; padding: .5rem; width: 100%;
+  border: 2px solid #8a8473; background: #fff;
+}
+.ok-lista li::marker { color: #1E6B3A; }
+/* Ritocchi per la modalità forzata, con i colori di sistema */
+@media (forced-colors: active) {
+  .ok-pulsante { border-color: ButtonText; }
+  .ok-pulsante:focus-visible { outline-color: Highlight; }
+}
+</style>
+<script>
+const mq = matchMedia("(forced-colors: active)");
+function aggiorna() { document.getElementById("stato").textContent = mq.matches ? "colori forzati ATTIVI" : "colori normali"; }
+aggiorna(); mq.addEventListener("change", aggiorna);
+</script>
+</body>
+</html>

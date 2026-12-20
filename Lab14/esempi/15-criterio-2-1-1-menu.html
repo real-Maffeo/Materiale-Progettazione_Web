@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 15 · Criterio 2.1.1: un menu che si apre solo con il mouse</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Quattro criteri, uno per principio” · Utilizzabile</p>
+  <h1>Criterio 2.1.1: un menu che si apre solo con il mouse</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Un sottomenu che compare solo con <code>:hover</code> o con <code>mouseover</code> è irraggiungibile per chi usa la tastiera, un interruttore o il controllo vocale: le voci interne esistono, ma non si vedono e non si possono scegliere (criterio 2.1.1 Tastiera). La versione corretta usa un pulsante con <code>aria-expanded</code> che apre il sottomenu con <kbd>Invio</kbd> o <kbd>Spazio</kbd>, lo chiude con <kbd>Esc</kbd>, e un sottomenu fatto di link normali.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Passate con il mouse su “Categorie” in entrambe le versioni: il sottomenu della versione con il problema si apre; quello corretto si apre al clic.</li>
+    <li>Ora usate solo la tastiera: con <kbd>Tab</kbd> arrivate su “Categorie” nella versione con il problema. Non c’è modo di aprire il sottomenu: “Categorie” non è nemmeno un elemento focalizzabile, e <kbd>Tab</kbd> passa oltre.</li>
+    <li>Nella versione corretta: <kbd>Tab</kbd> su “Categorie”, <kbd>Invio</kbd> apre, <kbd>Tab</kbd> scorre le voci, <kbd>Esc</kbd> chiude e riporta il focus sul pulsante.</li>
+    <li>Con lo screen reader sentirete “Categorie, pulsante, compresso” e poi “espanso”.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema:</span> solo hover</h2>
+    <div class="demo" id="demo-ko">
+      <nav aria-label="Menu con il problema">
+        <div class="voce-ko">
+          <span class="titolo-ko">Categorie ▾</span>
+          <ul class="sotto-ko">
+            <li><a href="#">Narrativa</a></li>
+            <li><a href="#">Saggistica</a></li>
+            <li><a href="#">Ragazzi</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre><pre data-da="css-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto:</span> pulsante + aria-expanded</h2>
+    <div class="demo" id="demo-ok">
+      <nav aria-label="Menu corretto">
+        <button type="button" id="apri" class="titolo-ok" aria-expanded="false">Categorie ▾</button>
+        <ul id="sotto" class="sotto-ok" hidden>
+          <li><a href="#">Narrativa</a></li>
+          <li><a href="#">Saggistica</a></li>
+          <li><a href="#">Ragazzi</a></li>
+        </ul>
+      </nav>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre><pre data-da="js-ok"></pre></details>
+  </section>
+</div>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.titolo-ko, .titolo-ok { display: inline-block; font: inherit; padding: .4rem .9rem; background: #14213D; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+.sotto-ko, .sotto-ok { list-style: none; margin: .25rem 0 0; padding: .5rem .9rem; background: #fff; border: 2px solid #ECE7DA; }
+.demo a:focus-visible, .titolo-ok:focus-visible { outline: 3px solid #A63F0A; outline-offset: 2px; }
+.demo { min-height: 11rem; }
+</style>
+<style id="css-ko">
+/* Il sottomenu esiste solo per chi passa con il mouse */
+.sotto-ko { display: none; }
+.voce-ko:hover .sotto-ko { display: block; }
+</style>
+<script id="js-ok">
+const apri = document.getElementById("apri");
+const sotto = document.getElementById("sotto");
+function imposta(aperto) {
+  apri.setAttribute("aria-expanded", String(aperto));
+  sotto.hidden = !aperto;
+}
+apri.addEventListener("click", () => imposta(apri.getAttribute("aria-expanded") !== "true"));
+// Esc chiude e riporta il focus sul pulsante
+apri.parentElement.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !sotto.hidden) { imposta(false); apri.focus(); }
+});
+</script>
+<script>
+document.querySelectorAll('.demo a[href="#"]').forEach(a => a.addEventListener("click", e => e.preventDefault()));
+</script>
+</body>
+</html>

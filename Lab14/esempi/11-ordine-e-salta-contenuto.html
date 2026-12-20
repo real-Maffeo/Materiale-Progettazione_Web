@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 11 · Ordine del DOM e link “Salta al contenuto”</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Chi governa il focus? Voi.” · criteri 1.3.2, 2.4.1, 2.4.3</p>
+  <h1>Ordine del DOM e link “Salta al contenuto”</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Tastiera e screen reader seguono l’ordine del codice, non quello che si vede. Se il CSS rimescola gli elementi (qui con <code>order</code> di flexbox, ma succede anche con <code>grid</code> e <code>position</code>), il focus salta in giro per la pagina (criteri 1.3.2 e 2.4.3). E se ogni pagina comincia con un menu lungo, chi usa la tastiera deve attraversarlo tutte le volte: serve un primo link “Salta al contenuto” (criterio 2.4.1).</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Cliccate sul titolo “Con il problema” e premete <kbd>Tab</kbd>: i passi visibili sono 1, 2, 3, 4, ma il focus va 3 → 1 → 4 → 2.</li>
+    <li>Fate lo stesso nella versione corretta: il focus segue l’ordine visivo.</li>
+    <li>Ricaricate la pagina e premete <kbd>Tab</kbd> una volta: compare il link “Salta al contenuto” in alto a sinistra (è nascosto finché non riceve il focus). Premete <kbd>Invio</kbd>: il focus passa al contenuto principale (<code>&lt;main&gt;</code>), e il <kbd>Tab</kbd> successivo va al primo elemento interattivo del contenuto, saltando l’intestazione. In queste pagine di esempio l’intestazione ha un solo link, quindi il salto è breve: l’effetto si vede meglio nella mini-pagina qui sotto.</li>
+    <li>Nella mini-pagina in fondo provate senza e con il link: contate quanti <kbd>Tab</kbd> servono per arrivare al pulsante “Acquista”.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko" tabindex="-1"><span class="etichetta">Con il problema</span></h2>
+    <div class="demo" id="demo-ko">
+      <div class="passi">
+        <a href="#" style="order: 3">3 · Pagamento</a>
+        <a href="#" style="order: 1">1 · Carrello</a>
+        <a href="#" style="order: 4">4 · Conferma</a>
+        <a href="#" style="order: 2">2 · Spedizione</a>
+      </div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok" tabindex="-1"><span class="etichetta">Corretto</span></h2>
+    <div class="demo" id="demo-ok">
+      <div class="passi">
+        <a href="#">1 · Carrello</a>
+        <a href="#">2 · Spedizione</a>
+        <a href="#">3 · Pagamento</a>
+        <a href="#">4 · Conferma</a>
+      </div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre></details>
+  </section>
+</div>
+
+<h2>Mini-pagina con il link “Salta al contenuto”</h2>
+<p>Cliccate sul titolo “Inizio della mini-pagina” e premete <kbd>Tab</kbd>: il primo elemento è il link “Salta al contenuto”, che compare in alto nel riquadro. Con <kbd>Invio</kbd> il focus salta gli otto link del menu e va sul prodotto (contorno tratteggiato); il <kbd>Tab</kbd> successivo arriva subito su “Acquista”.</p>
+<h3 id="prima-mini" tabindex="-1">Inizio della mini-pagina</h3>
+<div class="demo" id="demo-salta">
+  <a class="salta-mini" href="#prodotto">Salta al contenuto</a>
+  <nav aria-label="Menu della mini-pagina">
+    <a href="#">Novità</a> · <a href="#">Narrativa</a> · <a href="#">Saggistica</a> · <a href="#">Ragazzi</a> ·
+    <a href="#">Fumetti</a> · <a href="#">Classici</a> · <a href="#">Offerte</a> · <a href="#">Contatti</a>
+  </nav>
+  <div id="prodotto" tabindex="-1">
+    <h3>Il nome della rosa</h3>
+    <button type="button" class="comando">Acquista</button>
+  </div>
+</div>
+<details><summary>Codice</summary><pre data-da="demo-salta"></pre><pre data-da="css-salta"></pre></details>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.passi { display: flex; gap: .5rem; flex-wrap: wrap; }
+.passi a { padding: .4rem .8rem; background: #fff; border: 2px solid #ECE7DA; text-decoration: none; }
+.demo a:focus-visible, .demo button:focus-visible { outline: 3px solid #A63F0A; outline-offset: 2px; }
+h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus { outline: none; }
+#prodotto:focus { outline: 3px dashed #A63F0A; outline-offset: 4px; }
+#demo-salta { position: relative; padding-top: 2.5rem; }
+</style>
+<style id="css-salta">
+/* Nascosto finché non riceve il focus, poi visibile */
+.salta-mini {
+  position: absolute; left: 1rem; top: .5rem;
+  background: #14213D; color: #fff; padding: .4rem .8rem;
+}
+.salta-mini:not(:focus) {
+  /* Nascosto alla vista, ma ancora raggiungibile da tastiera e screen reader */
+  clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; padding: 0;
+}
+</style>
+<script>
+document.querySelectorAll("h2[tabindex], h3[tabindex]").forEach(h => h.addEventListener("click", () => h.focus()));
+document.querySelectorAll('.demo a[href="#"]').forEach(a => a.addEventListener("click", e => e.preventDefault()));
+</script>
+</body>
+</html>

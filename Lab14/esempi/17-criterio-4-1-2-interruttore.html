@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 17 · Criterio 4.1.2: un interruttore on/off</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Quattro criteri, uno per principio” · Robusto</p>
+  <h1>Criterio 4.1.2: un interruttore on/off</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Un interruttore disegnato con un <code>&lt;div&gt;</code> cambia solo colore: lo screen reader non sa che è un controllo, né se è acceso o spento (criterio 4.1.2 Nome, ruolo, valore), e da tastiera non si raggiunge. Con un <code>&lt;button&gt;</code> e <code>aria-pressed</code> ruolo, nome e stato sono esposti, e basta aggiornare lo stato in JavaScript.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Cliccate i due interruttori con il mouse: entrambi cambiano aspetto.</li>
+    <li>Con <kbd>Tab</kbd>: il div non riceve il focus; il pulsante sì, e <kbd>Spazio</kbd> o <kbd>Invio</kbd> lo commutano.</li>
+    <li>Nei DevTools (pannello <b>Accessibility</b>): il div ha ruolo <i>generic</i> e nessuno stato; il pulsante ha ruolo <i>button</i>, nome “Modalità scura” e <i>pressed: true/false</i>, che cambia a ogni clic.</li>
+    <li>Con lo screen reader: “Modalità scura, pulsante interruttore, non premuto” (la formula esatta cambia tra VoiceOver e NVDA).</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema:</span> div</h2>
+    <div class="demo" id="demo-ko">
+      <div class="riga">
+        <span>Modalità scura</span>
+        <div class="levetta" id="levetta-ko" onclick="this.classList.toggle('acceso')"></div>
+      </div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto:</span> button + aria-pressed</h2>
+    <div class="demo" id="demo-ok">
+      <div class="riga">
+        <button type="button" class="levetta-btn" aria-pressed="false">
+          Modalità scura <span class="levetta" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre><pre data-da="js-ok"></pre></details>
+  </section>
+</div>
+
+<section class="spiega" aria-labelledby="t-nota">
+  <h2 id="t-nota">Da notare</h2>
+  <ul>
+    <li>Il nome (“Modalità scura”) non deve cambiare con lo stato: cambia solo <code>aria-pressed</code>. Scrivere “Attiva”/“Disattiva” nel testo e anche usare <code>aria-pressed</code> confonderebbe.</li>
+    <li>In alternativa si può usare <code>&lt;input type="checkbox"&gt;</code> con una label, oppure <code>role="switch"</code> con <code>aria-checked</code>.</li>
+    <li>Lo stile usa <code>[aria-pressed="true"]</code>: aspetto e stato annunciato non possono andare fuori sincrono.</li>
+  </ul>
+</section>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.riga { display: flex; align-items: center; gap: .75rem; }
+.levetta { display: inline-block; vertical-align: middle; width: 3rem; height: 1.6rem; border-radius: 1rem; background: #b9b2a2; position: relative; cursor: pointer; }
+.levetta::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: #fff; transition: left .2s; }
+.levetta.acceso, [aria-pressed="true"] .levetta { background: #1E6B3A; }
+.levetta.acceso::after, [aria-pressed="true"] .levetta::after { left: 1.6rem; }
+.levetta-btn { font: inherit; display: inline-flex; align-items: center; gap: .75rem; background: none; border: 0; padding: .25rem; color: inherit; cursor: pointer; }
+.levetta-btn:focus-visible { outline: 3px solid #A63F0A; outline-offset: 3px; }
+</style>
+<script id="js-ok">
+document.querySelector(".levetta-btn").addEventListener("click", e => {
+  const b = e.currentTarget;
+  b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+});
+</script>
+</body>
+</html>

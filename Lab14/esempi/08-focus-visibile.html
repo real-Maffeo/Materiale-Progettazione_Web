@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 8 · Focus sempre visibile</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Chi governa il focus? Voi.” · criterio 2.4.7</p>
+  <h1>Focus sempre visibile</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Il contorno del focus (<code>outline</code>) è il “cursore” di chi usa la tastiera. Molti siti lo tolgono con <code>outline: none</code> perché non piace dopo un clic del mouse: chi usa la tastiera non sa più dove si trova (criterio 2.4.7). La soluzione è <code>:focus-visible</code>, che il browser applica solo quando il focus arriva dalla tastiera (o in casi in cui serve comunque, come i campi di testo).</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li><b>Prima di iniziare</b>: spegnete VoiceOver o NVDA, perché disegnano un proprio riquadro attorno all’elemento corrente, indipendente dal CSS della pagina. In Safari attivate “Premi Tab per evidenziare ogni elemento” (Impostazioni → Avanzate), altrimenti <kbd>Tab</kbd> salta link e pulsanti.</li>
+    <li>Cliccate sul titolo “Con il problema” e premete <kbd>Tab</kbd> più volte: il focus si sposta (lo conferma il registro in basso), ma non si vede su quale elemento si trova.</li>
+    <li>Fate lo stesso nella versione corretta: un contorno arancione segue ogni passo.</li>
+    <li>Ora cliccate con il mouse sui pulsanti della versione corretta: il contorno non compare, perché il clic non attiva <code>:focus-visible</code>.</li>
+    <li>Nella versione “stile del browser” vedete il contorno predefinito, che è già accettabile: il problema nasce solo quando lo si toglie.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko" tabindex="-1"><span class="etichetta">Con il problema</span></h2>
+    <div class="demo nofocus" id="demo-ko">
+      <p><a href="#">Primo link</a> · <a href="#">Secondo link</a></p>
+      <p><button type="button">Aggiungi</button> <button type="button">Rimuovi</button></p>
+      <p><input type="checkbox" id="k1"> <label for="k1">Ricordami</label></p>
+    </div>
+    <details><summary>Codice</summary><pre data-da="css-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok" tabindex="-1"><span class="etichetta">Corretto</span></h2>
+    <div class="demo conFocus" id="demo-ok">
+      <p><a href="#">Primo link</a> · <a href="#">Secondo link</a></p>
+      <p><button type="button">Aggiungi</button> <button type="button">Rimuovi</button></p>
+      <p><input type="checkbox" id="k2"> <label for="k2">Ricordami</label></p>
+    </div>
+    <details><summary>Codice</summary><pre data-da="css-ok"></pre></details>
+  </section>
+</div>
+
+<p class="registro" id="registro" aria-hidden="true">premete Tab</p>
+
+<h2>Stile del browser, senza interventi</h2>
+<div class="demo">
+  <p><a href="#">Primo link</a> · <button type="button">Aggiungi</button></p>
+</div>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.demo button { font: inherit; padding: .3rem .9rem; }
+h2[tabindex="-1"]:focus { outline: none; }
+#registro { position: sticky; bottom: 0; }
+</style>
+<style id="css-ko">
+/* Da non fare: il focus sparisce per tutti */
+.nofocus a:focus,
+.nofocus button:focus,
+.nofocus input:focus,
+.nofocus a:focus-visible,
+.nofocus button:focus-visible,
+.nofocus input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+</style>
+<style id="css-ok">
+/* Contorno solo quando il focus arriva dalla tastiera */
+.conFocus a:focus-visible,
+.conFocus button:focus-visible,
+.conFocus input:focus-visible {
+  outline: 3px solid #A63F0A;
+  outline-offset: 3px;
+}
+</style>
+<script>
+document.addEventListener("focusin", e => {
+  const el = e.target;
+  if (!el.closest(".demo")) return;
+  const dove = el.closest("#demo-ko") ? "versione con il problema" : el.closest("#demo-ok") ? "versione corretta" : "stile del browser";
+  const testo = el.labels && el.labels[0] ? el.labels[0].textContent : el.textContent.trim();
+  registra("registro", "focus su “" + testo + "” (" + dove + ")  ·  :focus-visible = " + (el.matches(":focus-visible") ? "sì" : "no"));
+});
+document.querySelectorAll("h2[tabindex]").forEach(h => h.addEventListener("click", () => h.focus()));
+document.querySelectorAll('.demo a[href="#"]').forEach(a => a.addEventListener("click", e => e.preventDefault()));
+</script>
+</body>
+</html>

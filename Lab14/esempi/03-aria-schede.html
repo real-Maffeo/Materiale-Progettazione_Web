@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 3 · ARIA descrive, non fa: le schede</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “Che cos’è ARIA”</p>
+  <h1>ARIA descrive, non fa: le schede</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p><code>role="tab"</code> e <code>aria-selected="true"</code> fanno annunciare allo screen reader “Dettagli, scheda, selezionata”, ma non aggiungono nulla al comportamento: il div non riceve il focus, le frecce non spostano tra le schede e nessuno aggiorna <code>aria-selected</code> quando si cambia scheda. Lo screen reader promette un componente che da tastiera non funziona. Tutto il comportamento va scritto in JavaScript, come nella versione corretta.</p>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Con il mouse cliccate le schede in entrambe le versioni: sembrano uguali.</li>
+    <li>Ora usate solo la tastiera: premete <kbd>Tab</kbd> fino alle schede. Nella versione con il problema il focus non ci arriva mai.</li>
+    <li>Nella versione corretta, con il focus su una scheda, usate <kbd>←</kbd> e <kbd>→</kbd> (anche <kbd>Home</kbd> e <kbd>Fine</kbd>): la scheda cambia. Un altro <kbd>Tab</kbd> porta nel pannello, non sulla scheda successiva.</li>
+    <li>Nella versione con il problema cliccate “Recensioni”, poi guardate nel pannello Accessibility dei DevTools: “Dettagli” risulta ancora <i>selected</i>, perché nessuno ha aggiornato l’attributo.</li>
+    <li>Con lo screen reader: nella versione corretta sentirete “Recensioni, scheda, selezionata, 2 di 3”.</li>
+  </ol>
+</section>
+
+<div class="colonne">
+  <section class="versione ko" aria-labelledby="t-ko">
+    <h2 id="t-ko"><span class="etichetta">Con il problema:</span> solo ARIA</h2>
+    <div class="demo" id="demo-ko">
+      <div class="schede">
+        <div role="tab" aria-selected="true" class="attiva-ko" onclick="mostraKo(0)">Dettagli</div>
+        <div role="tab" aria-selected="false" onclick="mostraKo(1)">Recensioni</div>
+        <div role="tab" aria-selected="false" onclick="mostraKo(2)">Spedizione</div>
+      </div>
+      <div class="pannello ko-pannello">Libro rilegato, 320 pagine.</div>
+      <div class="pannello ko-pannello" hidden>4,5 stelle su 120 recensioni.</div>
+      <div class="pannello ko-pannello" hidden>Consegna in 2 giorni lavorativi.</div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ko"></pre><pre data-da="js-ko"></pre></details>
+  </section>
+
+  <section class="versione okv" aria-labelledby="t-ok">
+    <h2 id="t-ok"><span class="etichetta">Corretto:</span> ARIA + JavaScript</h2>
+    <div class="demo" id="demo-ok">
+      <div class="schede" role="tablist" aria-label="Informazioni sul libro">
+        <button type="button" role="tab" id="tab-1" aria-selected="true" tabindex="0">Dettagli</button>
+        <button type="button" role="tab" id="tab-2" aria-selected="false" tabindex="-1">Recensioni</button>
+        <button type="button" role="tab" id="tab-3" aria-selected="false" tabindex="-1">Spedizione</button>
+      </div>
+      <div class="pannello" role="tabpanel" aria-labelledby="tab-1" tabindex="0">Libro rilegato, 320 pagine.</div>
+      <div class="pannello" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>4,5 stelle su 120 recensioni.</div>
+      <div class="pannello" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>Consegna in 2 giorni lavorativi.</div>
+    </div>
+    <details><summary>Codice</summary><pre data-da="demo-ok"></pre><pre data-da="js-ok"></pre></details>
+  </section>
+</div>
+
+<section class="spiega" aria-labelledby="t-nota">
+  <h2 id="t-nota">Da notare nella versione corretta</h2>
+  <ul>
+    <li>Le schede sono <code>&lt;button&gt;</code>: focus e attivazione con <kbd>Invio</kbd>/<kbd>Spazio</kbd> arrivano gratis, ARIA cambia solo il ruolo.</li>
+    <li>Solo la scheda attiva ha <code>tabindex="0"</code>, le altre <code>-1</code> (“roving tabindex”): con <kbd>Tab</kbd> si entra e si esce dal gruppo in un passo, le frecce si muovono all’interno.</li>
+    <li>Il JavaScript aggiorna <code>aria-selected</code>, <code>tabindex</code> e <code>hidden</code> a ogni cambio.</li>
+    <li>Ogni pannello prende il nome dalla sua scheda con <code>aria-labelledby</code>.</li>
+  </ul>
+</section>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.schede { display: flex; gap: .25rem; border-bottom: 3px solid #14213D; }
+.schede [role="tab"] {
+  font: inherit; padding: .4rem .9rem; background: #ECE7DA; color: #14213D;
+  border: 0; border-radius: 6px 6px 0 0; cursor: pointer;
+}
+.schede [role="tab"][aria-selected="true"] { background: #14213D; color: #fff; }
+.schede .attiva-ko { background: #14213D; color: #fff; }
+.pannello { padding: .75rem; background: #fff; }
+#demo-ok [role="tab"]:focus-visible, #demo-ok .pannello:focus-visible { outline: 3px solid #A63F0A; outline-offset: 2px; }
+</style>
+<script id="js-ko">
+// Versione con il problema: cambia solo l'aspetto, aria-selected resta com'era
+function mostraKo(n) {
+  const schede = document.querySelectorAll("#demo-ko [role=tab]");
+  const pannelli = document.querySelectorAll("#demo-ko .pannello");
+  schede.forEach((s, i) => s.classList.toggle("attiva-ko", i === n));
+  pannelli.forEach((p, i) => p.hidden = i !== n);
+}
+</script>
+<script id="js-ok">
+// Versione corretta: stato ARIA, tabindex e frecce gestiti dal codice
+const lista = document.querySelector("#demo-ok [role=tablist]");
+const schede = [...lista.querySelectorAll("[role=tab]")];
+const pannelli = [...document.querySelectorAll("#demo-ok [role=tabpanel]")];
+
+function seleziona(n, spostaFocus) {
+  schede.forEach((s, i) => {
+    s.setAttribute("aria-selected", i === n ? "true" : "false");
+    s.tabIndex = i === n ? 0 : -1;
+  });
+  pannelli.forEach((p, i) => p.hidden = i !== n);
+  if (spostaFocus) schede[n].focus();
+}
+schede.forEach((s, i) => s.addEventListener("click", () => seleziona(i, false)));
+lista.addEventListener("keydown", e => {
+  const attuale = schede.indexOf(document.activeElement);
+  if (attuale < 0) return;
+  let nuova = null;
+  if (e.key === "ArrowRight") nuova = (attuale + 1) % schede.length;
+  if (e.key === "ArrowLeft") nuova = (attuale - 1 + schede.length) % schede.length;
+  if (e.key === "Home") nuova = 0;
+  if (e.key === "End") nuova = schede.length - 1;
+  if (nuova !== null) { e.preventDefault(); seleziona(nuova, true); }
+});
+</script>
+</body>
+</html>

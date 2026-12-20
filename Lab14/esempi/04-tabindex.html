@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esempio 4 · tabindex in quattro valori</title>
+<link rel="stylesheet" href="esempi.css">
+<script src="esempi.js" defer></script>
+</head>
+<body>
+<a class="salta" href="#contenuto">Salta al contenuto</a>
+<header class="testa">
+  <p class="occhiello">Slide “tabindex in quattro valori”</p>
+  <h1>tabindex in quattro valori</h1>
+  <p><a href="index.html">← Tutti gli esempi</a></p>
+</header>
+<main id="contenuto" tabindex="-1">
+
+<section class="spiega" aria-labelledby="t-problema">
+  <h2 id="t-problema">Il problema</h2>
+  <p>Solo link, pulsanti e campi ricevono il focus da soli. <code>tabindex</code> cambia questa regola, e ogni valore ha un effetto diverso:</p>
+  <table>
+    <tr><th>Valore</th><th>Effetto</th></tr>
+    <tr><td>nessuno</td><td>un div non riceve il focus</td></tr>
+    <tr><td><code>0</code></td><td>entra nella sequenza di <kbd>Tab</kbd>, nell’ordine del codice</td></tr>
+    <tr><td><code>-1</code></td><td>non si raggiunge con <kbd>Tab</kbd>, ma JavaScript può portarci il focus con <code>focus()</code></td></tr>
+    <tr><td>positivo</td><td>passa davanti a tutti, in ordine numerico: <b>rompe l’ordine</b> (criterio 2.4.3)</td></tr>
+  </table>
+</section>
+
+<section class="spiega" aria-labelledby="t-prova">
+  <h2 id="t-prova">Come rendere il problema evidente</h2>
+  <ol>
+    <li>Cliccate sul titolo “A · Sequenza normale” e premete <kbd>Tab</kbd> più volte: il focus va sul riquadro <code>tabindex="0"</code>, salta il div senza tabindex e il riquadro <code>-1</code>, poi va sul pulsante.</li>
+    <li>Premete il pulsante “Porta il focus sul riquadro -1”: ora il riquadro ha il focus, anche se con <kbd>Tab</kbd> non ci si arriva. Premete il pulsante “Prova focus() sul div senza tabindex”: non succede nulla.</li>
+    <li>Ricaricate la pagina e premete <kbd>Tab</kbd> partendo dall’inizio. Il primo elemento a ricevere il focus non è il link “Salta al contenuto”, ma il campo <b>Cognome</b> della parte B (tabindex 1), poi <b>Email</b> (2), poi <b>Nome</b> (3). Solo dopo il focus torna all’inizio della pagina. L’ordine visivo dice Nome, Cognome, Email.</li>
+    <li>Il registro mostra a ogni passo quale elemento ha il focus.</li>
+  </ol>
+</section>
+
+<h2 id="a" tabindex="-1">A · Sequenza normale, 0 e -1</h2>
+<div class="demo" id="demo-a">
+  <div class="riquadro">div senza tabindex</div>
+  <div class="riquadro" tabindex="0">div con tabindex="0"</div>
+  <div class="riquadro" id="meno-uno" tabindex="-1">div con tabindex="-1"</div>
+  <p>
+    <button type="button" class="comando" onclick="document.getElementById('meno-uno').focus()">Porta il focus sul riquadro -1</button>
+    <button type="button" class="comando" onclick="document.querySelector('#demo-a .riquadro').focus()">Prova focus() sul div senza tabindex</button>
+  </p>
+</div>
+<details><summary>Codice</summary><pre data-da="demo-a"></pre></details>
+
+<h2 id="b" tabindex="-1">B · Tabindex positivi (da non fare)</h2>
+<div class="demo" id="demo-b">
+  <p><label for="c1">Nome</label> <input id="c1" tabindex="3"></p>
+  <p><label for="c2">Cognome</label> <input id="c2" tabindex="1"></p>
+  <p><label for="c3">Email</label> <input id="c3" tabindex="2"></p>
+</div>
+<details><summary>Codice</summary><pre data-da="demo-b"></pre></details>
+
+<section class="spiega" aria-labelledby="t-positivi">
+  <h3 id="t-positivi">Perché i tabindex positivi non vanno usati</h3>
+  <p>Il browser costruisce la sequenza di <kbd>Tab</kbd> in due blocchi: prima <b>tutti</b> gli elementi con tabindex positivo, in ordine numerico (1, 2, 3…), poi tutti gli altri nell’ordine del codice. Da qui nascono i problemi:</p>
+  <ul>
+    <li><b>L’ordine non segue più la pagina.</b> Chi usa la tastiera salta da un punto all’altro senza una logica visibile: qui Cognome, Email, Nome invece di Nome, Cognome, Email. È una violazione del criterio 2.4.3 Ordine del focus.</li>
+    <li><b>L’effetto è globale, non locale.</b> Un tabindex positivo non riordina solo il suo modulo: mette quegli elementi davanti a tutta la pagina. Il link “Salta al contenuto” e il menu arrivano <b>dopo</b>, e per tornarci bisogna attraversare tutto.</li>
+    <li><b>Lo screen reader non lo segue.</b> Leggendo con le frecce lo screen reader segue l’ordine del codice, mentre <kbd>Tab</kbd> segue l’ordine numerico: chi li alterna si trova in due percorsi diversi.</li>
+    <li><b>Non si mantiene.</b> Ogni nuovo elemento interattivo va numerato a mano rispetto a tutti gli altri. Componenti scritti da persone diverse, o caricati dopo, prima o poi si scontrano, e i numeri finiscono per essere sbagliati.</li>
+  </ul>
+  <p>Se l’ordine di <kbd>Tab</kbd> non è quello giusto, la soluzione è spostare gli elementi nel codice HTML, così che l’ordine del DOM coincida con quello visivo. Per rendere focalizzabile un elemento bastano <code>tabindex="0"</code> e <code>tabindex="-1"</code>.</p>
+</section>
+
+<p class="registro" id="registro" aria-hidden="true">premete Tab</p>
+
+</main>
+<footer class="piede"><p><a href="index.html">← Tutti gli esempi</a></p></footer>
+<style>
+.riquadro { padding: .6rem; margin: .4rem 0; background: #fff; border: 2px solid #ECE7DA; }
+.riquadro:focus, #demo-b input:focus { outline: 4px solid #A63F0A; outline-offset: 2px; }
+h2[tabindex="-1"]:focus { outline: none; }
+#registro { position: sticky; bottom: 0; }
+</style>
+<script>
+document.addEventListener("focusin", e => {
+  const el = e.target;
+  const t = el.getAttribute("tabindex");
+  const desc = el.id === "a" || el.id === "b" ? "titolo " + el.id.toUpperCase()
+    : (el.labels && el.labels[0] ? "campo " + el.labels[0].textContent : (el.textContent || el.tagName).trim().slice(0, 40));
+  registra("registro", "focus su: " + desc + (t !== null ? "  [tabindex=" + t + "]" : ""));
+});
+// I titoli A e B hanno tabindex="-1" solo per poterci cliccare e partire da lì
+document.querySelectorAll("h2[tabindex]").forEach(h => h.addEventListener("click", () => h.focus()));
+</script>
+</body>
+</html>
